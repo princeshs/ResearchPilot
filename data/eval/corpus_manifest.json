@@ -1,11 +1,85 @@
 {
-  "total_papers": 28,
-  "total_chunks": 2970,
+  "total_papers": 63,
+  "total_chunks": 5643,
   "clusters": {
-    "diffusion": 10,
+    "custom": 8,
+    "diffusion": 18,
+    "distractor": 19,
     "transformer": 18
   },
   "papers": [
+    {
+      "paper_id": "2001.02394",
+      "title": "Convolutional Networks with Dense Connectivity",
+      "cluster": "custom",
+      "chunk_count": 65,
+      "total_pages": 12,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2001.02394"
+    },
+    {
+      "paper_id": "2304.10557",
+      "title": "An Introduction to Transformers",
+      "cluster": "custom",
+      "chunk_count": 32,
+      "total_pages": 10,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2304.10557"
+    },
+    {
+      "paper_id": "2405.18346",
+      "title": "Intelligent Clinical Documentation: Harnessing Generative AI for Patient-Centric Clinical Note Generation",
+      "cluster": "custom",
+      "chunk_count": 55,
+      "total_pages": 15,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2405.18346"
+    },
+    {
+      "paper_id": "2507.05258",
+      "title": "Spatio-Temporal LLM: Reasoning about Environments and Actions",
+      "cluster": "custom",
+      "chunk_count": 107,
+      "total_pages": 26,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2507.05258"
+    },
+    {
+      "paper_id": "2507.05260",
+      "title": "Beyond One Shot, Beyond One Perspective:",
+      "cluster": "custom",
+      "chunk_count": 158,
+      "total_pages": 26,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2507.05260"
+    },
+    {
+      "paper_id": "2603.15031",
+      "title": "Kimi Team",
+      "cluster": "custom",
+      "chunk_count": 98,
+      "total_pages": 21,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2603.15031"
+    },
+    {
+      "paper_id": "adam",
+      "title": "ADAM: A METHOD FOR STOCHASTIC OPTIMIZATION",
+      "cluster": "custom",
+      "chunk_count": 47,
+      "total_pages": 15,
+      "used_ocr": false,
+      "arxiv_url": "local://papers/adam.pdf"
+    },
+    {
+      "paper_id": "applsci-14-04316",
+      "title": "A Historical Survey of Advances in Transformer Architectures",
+      "cluster": "custom",
+      "chunk_count": 101,
+      "total_pages": 27,
+      "used_ocr": false,
+      "arxiv_url": "local://papers/applsci-14-04316.pdf"
+    },
     {
       "paper_id": "2006.11239",
       "title": "Denoising Diffusion Probabilistic Models",
@@ -95,6 +169,249 @@
       "total_pages": 14,
       "used_ocr": false,
       "arxiv_url": "https://arxiv.org/abs/2207.12598"
+    },
+    {
+      "paper_id": "2208.01618",
+      "title": "An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion",
+      "cluster": "diffusion",
+      "chunk_count": 62,
+      "total_pages": 26,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2208.01618"
+    },
+    {
+      "paper_id": "2208.12242",
+      "title": "DreamBooth: Fine Tuning Text-to-Image Diffusion Models for Subject-Driven Generation",
+      "cluster": "diffusion",
+      "chunk_count": 68,
+      "total_pages": 25,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2208.12242"
+    },
+    {
+      "paper_id": "2209.03003",
+      "title": "Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow",
+      "cluster": "diffusion",
+      "chunk_count": 116,
+      "total_pages": 41,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2209.03003"
+    },
+    {
+      "paper_id": "2210.02747",
+      "title": "Flow Matching for Generative Modeling",
+      "cluster": "diffusion",
+      "chunk_count": 69,
+      "total_pages": 28,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2210.02747"
+    },
+    {
+      "paper_id": "2212.09748",
+      "title": "Scalable Diffusion Models with Transformers",
+      "cluster": "diffusion",
+      "chunk_count": 66,
+      "total_pages": 25,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2212.09748"
+    },
+    {
+      "paper_id": "2302.05543",
+      "title": "Adding Conditional Control to Text-to-Image Diffusion Models",
+      "cluster": "diffusion",
+      "chunk_count": 54,
+      "total_pages": 12,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2302.05543"
+    },
+    {
+      "paper_id": "2303.01469",
+      "title": "Consistency Models",
+      "cluster": "diffusion",
+      "chunk_count": 132,
+      "total_pages": 42,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2303.01469"
+    },
+    {
+      "paper_id": "2307.01952",
+      "title": "SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis",
+      "cluster": "diffusion",
+      "chunk_count": 54,
+      "total_pages": 21,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2307.01952"
+    },
+    {
+      "paper_id": "1312.5602",
+      "title": "Playing Atari with Deep Reinforcement Learning",
+      "cluster": "distractor",
+      "chunk_count": 34,
+      "total_pages": 9,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1312.5602"
+    },
+    {
+      "paper_id": "1502.03167",
+      "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+      "cluster": "distractor",
+      "chunk_count": 44,
+      "total_pages": 11,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1502.03167"
+    },
+    {
+      "paper_id": "1505.04597",
+      "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+      "cluster": "distractor",
+      "chunk_count": 19,
+      "total_pages": 8,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1505.04597"
+    },
+    {
+      "paper_id": "1512.03385",
+      "title": "Deep Residual Learning for Image Recognition",
+      "cluster": "distractor",
+      "chunk_count": 70,
+      "total_pages": 12,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1512.03385"
+    },
+    {
+      "paper_id": "1602.05629",
+      "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+      "cluster": "distractor",
+      "chunk_count": 46,
+      "total_pages": 11,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1602.05629"
+    },
+    {
+      "paper_id": "1609.02907",
+      "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+      "cluster": "distractor",
+      "chunk_count": 51,
+      "total_pages": 14,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1609.02907"
+    },
+    {
+      "paper_id": "1706.02216",
+      "title": "Inductive Representation Learning on Large Graphs",
+      "cluster": "distractor",
+      "chunk_count": 65,
+      "total_pages": 19,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1706.02216"
+    },
+    {
+      "paper_id": "1707.06347",
+      "title": "Proximal Policy Optimization Algorithms",
+      "cluster": "distractor",
+      "chunk_count": 30,
+      "total_pages": 12,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "paper_id": "1710.10903",
+      "title": "Graph Attention Networks",
+      "cluster": "distractor",
+      "chunk_count": 45,
+      "total_pages": 12,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1710.10903"
+    },
+    {
+      "paper_id": "1711.05101",
+      "title": "Decoupled Weight Decay Regularization",
+      "cluster": "distractor",
+      "chunk_count": 47,
+      "total_pages": 19,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1711.05101"
+    },
+    {
+      "paper_id": "1712.01815",
+      "title": "Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm",
+      "cluster": "distractor",
+      "chunk_count": 55,
+      "total_pages": 19,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1712.01815"
+    },
+    {
+      "paper_id": "1801.01290",
+      "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+      "cluster": "distractor",
+      "chunk_count": 51,
+      "total_pages": 14,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1801.01290"
+    },
+    {
+      "paper_id": "1812.06127",
+      "title": "Federated Optimization in Heterogeneous Networks",
+      "cluster": "distractor",
+      "chunk_count": 80,
+      "total_pages": 22,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1812.06127"
+    },
+    {
+      "paper_id": "1908.07442",
+      "title": "TabNet: Attentive Interpretable Tabular Learning",
+      "cluster": "distractor",
+      "chunk_count": 64,
+      "total_pages": 13,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/1908.07442"
+    },
+    {
+      "paper_id": "2006.11477",
+      "title": "wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations",
+      "cluster": "distractor",
+      "chunk_count": 80,
+      "total_pages": 19,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2006.11477"
+    },
+    {
+      "paper_id": "2010.11929",
+      "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+      "cluster": "distractor",
+      "chunk_count": 79,
+      "total_pages": 22,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2010.11929"
+    },
+    {
+      "paper_id": "2103.00020",
+      "title": "Learning Transferable Visual Models From Natural Language Supervision",
+      "cluster": "distractor",
+      "chunk_count": 244,
+      "total_pages": 48,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2103.00020"
+    },
+    {
+      "paper_id": "2106.11959",
+      "title": "Revisiting Deep Learning Models for Tabular Data",
+      "cluster": "distractor",
+      "chunk_count": 137,
+      "total_pages": 25,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2106.11959"
+    },
+    {
+      "paper_id": "2212.04356",
+      "title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+      "cluster": "distractor",
+      "chunk_count": 148,
+      "total_pages": 28,
+      "used_ocr": false,
+      "arxiv_url": "https://arxiv.org/abs/2212.04356"
     },
     {
       "paper_id": "1706.03762",

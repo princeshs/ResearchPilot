@@ -90,3 +90,4 @@ Every ablation arm fixes the final report generator (`gemini-4-hydrogen`, fixed 
 | **E3** | `hybrid_rerank` + `SingleCallResearchRunner` | Cross-Encoder `Recall@5` and `MRR` lift | Implemented |
 | **E4** | `hybrid_rerank` + 4-Node LangGraph (`Writer → Verifier`) | Multi-agent planning & verification vs. E3 | Implemented |
 | **E5** | **E4** + Canonicalized Neo4j GraphRAG | Multi-hop cross-paper graph reasoning & latency cost | Planned (V3) |
+
