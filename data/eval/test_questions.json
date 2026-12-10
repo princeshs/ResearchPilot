@@ -1,0 +1,396 @@
+[
+  {
+    "question_id": "TEST-01",
+    "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+    "gold_answer": "Scaled dot-product attention computes softmax(QK^T / sqrt(d_k))V where scaling by 1/sqrt(d_k) prevents large dot products from pushing softmax into tiny-gradient regions. BERT uses an encoder-only stack without masked decoder self-attention or encoder-decoder cross-attention.",
+    "gold_paper_ids": [
+      "1706.03762",
+      "1810.04805"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-02",
+    "question": "Compare the pre-training objectives of BERT and T5.",
+    "gold_answer": "BERT pre-trains with Masked Language Modeling (15% random token masking) and Next Sentence Prediction, whereas T5 casts all tasks into text-to-text generation and pre-trains with a span-corruption denoising objective using sentinel tokens.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "1910.10683"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-03",
+    "question": "How do positional encodings in the original Transformer compare with relative position embeddings in T5?",
+    "gold_answer": "The original Transformer adds fixed sinusoidal functions of position and dimension to token embeddings, whereas T5 uses learned relative position scalar biases added directly to attention logits across layers.",
+    "gold_paper_ids": [
+      "1706.03762",
+      "1910.10683"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-04",
+    "question": "Compare BERT's static masking with RoBERTa's dynamic masking and training recipe changes.",
+    "gold_answer": "BERT masks data once during preprocessing (static masking) and uses NSP with smaller batches, while RoBERTa applies dynamic masking per epoch, removes NSP, trains longer with larger batches, and uses byte-level BPE.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "1907.11692"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-05",
+    "question": "How does XLNet's permutation language modeling address BERT's pretrain-finetune discrepancy?",
+    "gold_answer": "BERT introduces artificial [MASK] tokens during pre-training that do not appear during fine-tuning and assumes masked tokens are independent. XLNet uses permutation language modeling with two-stream self-attention to capture bidirectional context autoregressively without [MASK] tokens.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "1906.08237"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-06",
+    "question": "Compare ELECTRA's replaced token detection objective against BERT's masked language modeling.",
+    "gold_answer": "BERT predicts only the 15% masked subset via generative MLM, whereas ELECTRA trains a small generator to corrupt tokens and a discriminator to classify whether every token in the sequence was replaced, learning from all input positions.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "2003.10555"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-07",
+    "question": "How does ALBERT reduce parameter count relative to BERT-Large?",
+    "gold_answer": "ALBERT introduces factorized embedding parameterization (decoupling vocabulary size from hidden size) and cross-layer parameter sharing, drastically cutting parameters while maintaining competitive GLUE/RACE performance.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "1909.11942"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-08",
+    "question": "Compare GPT-3's in-context few-shot learning with T5's unified text-to-text fine-tuning paradigm.",
+    "gold_answer": "T5 frames every task as text-to-text and adapts via gradient-based fine-tuning on labeled datasets, whereas GPT-3 scales an autoregressive decoder-only model to 175B parameters to perform zero-, one-, and few-shot tasks via conditioning prompts without gradient updates.",
+    "gold_paper_ids": [
+      "1910.10683",
+      "2005.14165"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-09",
+    "question": "How do Switch Transformers scale parameter count while keeping per-token FLOPs nearly constant compared to T5?",
+    "gold_answer": "Switch Transformers replace dense feed-forward layers in T5 with sparse Mixture-of-Experts layers that route each token to a single top-1 expert, scaling capacity massively at constant compute per token.",
+    "gold_paper_ids": [
+      "1910.10683",
+      "2101.03961"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-10",
+    "question": "Compare parametric knowledge in GPT-3 with non-parametric retrieval memory in RAG.",
+    "gold_answer": "GPT-3 stores factual knowledge purely in model weights, whereas RAG combines a pretrained seq2seq generator with a dense neural retriever over Wikipedia so knowledge can be updated and grounded non-parametrically.",
+    "gold_paper_ids": [
+      "2005.14165",
+      "2005.11401"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-11",
+    "question": "How does Chain-of-Thought prompting unlock reasoning abilities in large language models like GPT-3?",
+    "gold_answer": "Chain-of-Thought prompting supplies few-shot exemplars containing intermediate natural language reasoning steps, improving multi-step arithmetic, commonsense, and symbolic reasoning in sufficiently large models compared to standard input-output prompting.",
+    "gold_paper_ids": [
+      "2005.14165",
+      "2201.11903"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-12",
+    "question": "How do Chinchilla's compute-optimal scaling laws guide LLaMA's training token budget?",
+    "gold_answer": "Chinchilla finds that model parameters and training tokens should scale equally for compute optimality, motivating LLaMA to train smaller models (7B\u201365B) on 1T\u20131.4T tokens rather than maximizing parameter count under-trained.",
+    "gold_paper_ids": [
+      "2203.15556",
+      "2302.13971"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-13",
+    "question": "Compare architectural optimizations introduced in LLaMA and Mistral 7B relative to the original Transformer.",
+    "gold_answer": "LLaMA adopts pre-normalization (RMSNorm), SwiGLU activations, and Rotary Position Embeddings (RoPE); Mistral 7B builds on LLaMA-style design with Grouped-Query Attention (GQA) and Sliding Window Attention (SWA).",
+    "gold_paper_ids": [
+      "1706.03762",
+      "2302.13971",
+      "2310.06825"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-14",
+    "question": "Compare LoRA and QLoRA in terms of trainable parameters, quantization, and inference latency.",
+    "gold_answer": "Both freeze pretrained weights and learn low-rank adapters with zero added inference latency after merging. QLoRA additionally quantizes frozen base weights to 4-bit NF4 with double quantization and paged optimizers to fine-tune 65B models on a single 48GB GPU.",
+    "gold_paper_ids": [
+      "2106.09685",
+      "2305.14314"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-15",
+    "question": "How does Direct Preference Optimization (DPO) simplify alignment compared to RLHF/PPO?",
+    "gold_answer": "PPO-based RLHF fits a separate reward model and optimizes policy with RL sampling and KL constraints, whereas DPO reparameterizes the reward function directly in terms of the policy and reference policy to optimize a simple binary cross-entropy objective on preference pairs.",
+    "gold_paper_ids": [
+      "1707.06347",
+      "2305.18290"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-16",
+    "question": "Compare the training objectives and noise schedules of DDPM and Improved DDPM.",
+    "gold_answer": "DDPM uses a linear beta schedule and simplified L_simple MSE loss on noise epsilon with fixed variances; Improved DDPM introduces a cosine noise schedule, learns reverse variances via a hybrid VLB+simple objective, and improves log-likelihood and few-step quality.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2102.09672"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-17",
+    "question": "How does Score SDE unify DDPM and score-based generative modeling?",
+    "gold_answer": "Score SDE models forward diffusion as a continuous-time Stochastic Differential Equation (VP-SDE matching DDPM, VE-SDE matching SMLD) and generates samples by solving the reverse-time SDE or probability flow ODE.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2011.13456"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-18",
+    "question": "Compare DDIM sampling and Probability Flow ODE sampling in Score SDE.",
+    "gold_answer": "Both enable deterministic, invertible mapping between latent noise and data with adaptive or fewer steps; DDIM derives a non-Markovian discrete-step deterministic update that corresponds to an Euler discretization of an ODE.",
+    "gold_paper_ids": [
+      "2010.02502",
+      "2011.13456"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-19",
+    "question": "How do Consistency Models achieve single-step generation compared to iterative DDPM/EDM sampling?",
+    "gold_answer": "DDPM and EDM integrate the reverse diffusion trajectory over dozens to hundreds of neural network evaluations, whereas Consistency Models map any point along a PF-ODE trajectory directly to the origin x_0 via consistency distillation or consistency training.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2206.00364",
+      "2303.01469"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-20",
+    "question": "Compare GLIDE and Imagen in conditioning text-to-image diffusion models.",
+    "gold_answer": "GLIDE trains a diffusion model with a learned transformer text encoder and explores CLIP vs classifier-free guidance, whereas Imagen demonstrates that freezing a strong pretrained text encoder (T5-XXL) significantly boosts sample fidelity and text alignment.",
+    "gold_paper_ids": [
+      "2112.10741",
+      "2205.11487"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-21",
+    "question": "How does SDXL scale and improve upon the original Latent Diffusion Model (LDM)?",
+    "gold_answer": "SDXL enlarges the UNet backbone ~3x, conditions on dual CLIP text encoders (OpenCLIP ViT-bigG + CLIP ViT-L), adds micro-conditioning on crop/resolution, and introduces a second-stage latent refiner model compared to LDM.",
+    "gold_paper_ids": [
+      "2112.10752",
+      "2307.01952"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-22",
+    "question": "Compare Textual Inversion and DreamBooth for personalizing text-to-image diffusion models.",
+    "gold_answer": "Textual Inversion freezes the entire diffusion UNet and optimizes only a new pseudo-word embedding vector S*, whereas DreamBooth fine-tunes the diffusion model weights with a rare identifier token and class-specific prior preservation loss.",
+    "gold_paper_ids": [
+      "2208.01618",
+      "2208.12242"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-23",
+    "question": "How does ControlNet inject spatial conditioning into pretrained Stable Diffusion / LDM without harming prior knowledge?",
+    "gold_answer": "ControlNet locks the pretrained LDM weights, creates a trainable copy of the encoder blocks connected via zero-initialized 1x1 convolutions (zero convolutions), and adds spatial control maps gradually during fine-tuning.",
+    "gold_paper_ids": [
+      "2112.10752",
+      "2302.05543"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-24",
+    "question": "Compare Flow Matching and Rectified Flow against standard Score SDE / DDPM diffusion.",
+    "gold_answer": "DDPM/VP-SDE follow curved Gaussian perturbation paths, whereas Flow Matching and Rectified Flow directly regress a velocity field along straight linear interpolation paths between noise and data, enabling straighter ODE trajectories and faster sampling.",
+    "gold_paper_ids": [
+      "2011.13456",
+      "2209.03003",
+      "2210.02747"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-25",
+    "question": "How do EDM preconditioning and Heun ODE integration improve diffusion sampling over DDPM?",
+    "gold_answer": "EDM separates design choices into noise scaling, skip-connection network preconditioning, log-normal training noise distribution, and a 2nd-order Heun deterministic solver achieving lower FID in ~35 NFE compared to DDPM's 1000 steps.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2206.00364"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-26",
+    "question": "Compare how DiT and U-Net-based LDM scale with compute (Gflops).",
+    "gold_answer": "DiT shows a strong negative correlation between transformer Gflops (via increased depth/width or smaller patch size) and FID across classes, demonstrating predictable transformer scaling laws inside LDM's latent space.",
+    "gold_paper_ids": [
+      "2112.10752",
+      "2212.09748"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-27",
+    "question": "How does Classifier-Free Guidance affect sample fidelity vs diversity in diffusion models like GLIDE and Imagen?",
+    "gold_answer": "Increasing guidance weight shifts samples toward high conditional likelihood (sharper text alignment and fidelity) at the cost of reduced diversity; Imagen additionally introduces dynamic thresholding to prevent pixel saturation at high CFG weights.",
+    "gold_paper_ids": [
+      "2112.10741",
+      "2205.11487",
+      "2207.12598"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-28",
+    "question": "Compare cross-attention conditioning in LDM and Transformer encoder-decoder attention.",
+    "gold_answer": "Both compute Q from target/spatial representations and K, V from conditioning/encoder outputs using scaled dot-product multi-head attention; LDM embeds text/semantic tokens via cross-attention layers inside UNet intermediate blocks.",
+    "gold_paper_ids": [
+      "1706.03762",
+      "2112.10752"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-29",
+    "question": "How do LLaMA and T5 differ in architecture, normalization, and positional embeddings?",
+    "gold_answer": "T5 uses an encoder-decoder stack with LayerNorm and relative position scalar biases, whereas LLaMA is decoder-only with Pre-RMSNorm, SwiGLU, and RoPE.",
+    "gold_paper_ids": [
+      "1910.10683",
+      "2302.13971"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "TEST-30",
+    "question": "Compare Diffusion Models Beat GANs and LDM on ImageNet generation quality and sampling efficiency.",
+    "gold_answer": "Diffusion Models Beat GANs achieves superior FID in pixel space using classifier guidance and architectural ablations at high sampling cost, whereas LDM moves diffusion into perceptual latent space to drastically cut training and sampling compute while preserving high synthesis quality.",
+    "gold_paper_ids": [
+      "2105.05233",
+      "2112.10752"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  }
+]

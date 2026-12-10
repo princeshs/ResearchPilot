@@ -1,0 +1,129 @@
+[
+  {
+    "question_id": "DEV-01",
+    "question": "How does BERT's bidirectional encoder differ from the original Transformer encoder-decoder architecture?",
+    "gold_answer": "BERT keeps only a multi-layer bidirectional Transformer encoder and omits the decoder, whereas the original Transformer uses both encoder and decoder stacks with causal masking and encoder-decoder cross-attention.",
+    "gold_paper_ids": [
+      "1706.03762",
+      "1810.04805"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-02",
+    "question": "Compare the tokenization and input representation used in BERT versus T5.",
+    "gold_answer": "BERT uses WordPiece embeddings with segment and learned positional embeddings plus [CLS]/[SEP] tokens, whereas T5 uses SentencePiece vocabulary with relative position embeddings and task text prefixes.",
+    "gold_paper_ids": [
+      "1810.04805",
+      "1910.10683"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-03",
+    "question": "How do RoBERTa and ALBERT modify BERT's Next Sentence Prediction (NSP) objective?",
+    "gold_answer": "RoBERTa removes NSP completely after showing it hurts or adds no gain on downstream tasks, while ALBERT replaces NSP with Sentence-Order Prediction (SOP) to model inter-sentence coherence.",
+    "gold_paper_ids": [
+      "1907.11692",
+      "1909.11942"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-04",
+    "question": "How do LoRA and QLoRA reduce memory footprint when fine-tuning large language models?",
+    "gold_answer": "LoRA freezes pretrained weights and injects trainable low-rank decomposition matrices A and B into attention projections; QLoRA further quantizes the frozen base model to 4-bit NormalFloat (NF4) with double quantization and paged optimizers.",
+    "gold_paper_ids": [
+      "2106.09685",
+      "2305.14314"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-05",
+    "question": "Compare exact attention computation in FlashAttention against standard Transformer self-attention.",
+    "gold_answer": "Standard self-attention materializes the N x N attention matrix in HBM, incurring O(N^2) HBM memory accesses; FlashAttention uses tiling and online softmax in GPU SRAM to compute exact attention with IO-aware sub-quadratic HBM reads/writes.",
+    "gold_paper_ids": [
+      "1706.03762",
+      "2205.14135"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-06",
+    "question": "How does DDIM accelerate sampling compared to DDPM without retraining?",
+    "gold_answer": "DDIM generalizes DDPM's forward Markovian diffusion process to a family of non-Markovian processes with the same marginals, enabling deterministic ODE-like trajectories in far fewer sampling steps.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2010.02502"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-07",
+    "question": "Compare Classifier Guidance in Diffusion Models Beat GANs with Classifier-Free Guidance (CFG).",
+    "gold_answer": "Classifier Guidance relies on gradients from a separately trained noise-aware classifier, whereas Classifier-Free Guidance jointly trains a single conditional/unconditional diffusion model via conditioning dropout and extrapolates their score estimates.",
+    "gold_paper_ids": [
+      "2105.05233",
+      "2207.12598"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-08",
+    "question": "How does Latent Diffusion (LDM) differ from pixel-space DDPM in computational efficiency?",
+    "gold_answer": "DDPM operates directly in high-dimensional pixel space, whereas LDM first compresses images via a perceptual autoencoder into a lower-dimensional latent space and runs diffusion there with cross-attention conditioning.",
+    "gold_paper_ids": [
+      "2006.11239",
+      "2112.10752"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-09",
+    "question": "How does DiT replace the U-Net backbone commonly used in DDPM and LDM?",
+    "gold_answer": "DiT replaces the convolutional U-Net backbone in latent diffusion with a Vision Transformer operating on latent patches, conditioning via adaptive layer norm (adaLN-Zero).",
+    "gold_paper_ids": [
+      "2112.10752",
+      "2212.09748"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "multi_hop",
+    "cluster": "diffusion",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "DEV-10",
+    "question": "What is the standard cooking time and internal temperature for baking sourdough bread?",
+    "gold_answer": "ABSTAIN: Out-of-domain query with no relevant scientific evidence in the indexed corpus.",
+    "gold_paper_ids": [],
+    "gold_chunk_ids": [],
+    "question_type": "abstention",
+    "cluster": "abstention",
+    "needs_chunk_verification": false
+  }
+]

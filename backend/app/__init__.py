@@ -1,0 +1,2 @@
+"""ResearchPilot backend application package."""
+

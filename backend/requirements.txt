@@ -1,0 +1,28 @@
+# Core schemas & configuration
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.5.0,<3.0.0
+python-dotenv>=1.0.1
+
+# arXiv discovery & HTTP retry/backoff
+httpx>=0.27.0
+tenacity>=9.0.0
+
+# Structure-preserving academic PDF parsing
+docling>=2.15.0
+
+# Token-safe chunking
+transformers>=4.45.0
+tiktoken>=0.8.0
+
+# Unified Qdrant hybrid retrieval (dense + sparse BM25) & Cross-Encoder reranking
+qdrant-client>=1.12.0
+fastembed>=0.4.0
+sentence-transformers>=3.0.0
+
+# V2 Multi-Agent Orchestration, Gemini SDK & FastAPI SSE
+google-genai>=1.0.0
+langgraph>=0.2.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+

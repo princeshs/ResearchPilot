@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+backend/.venv/
+.venv/
+
+# Environment & Local Data Stores
+.env
+data/papers/
+data/parsed/
+data/cache/
+data/eval/*_candidates.json
+qdrant_data/
+*.db
+*.sqlite3
+
+# OS / IDE
+.DS_Store
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+

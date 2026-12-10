@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/api/client.ts","./src/components/AgentProgressTracker.tsx","./src/components/PaperIngestionBar.tsx","./src/components/VerifiedReportView.tsx","./src/types/api.ts"],"version":"5.9.3"}

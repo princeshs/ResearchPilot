@@ -1,0 +1,902 @@
+[
+  {
+    "pair_id": "VP-001",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax.",
+    "passage": "We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-002",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers.",
+    "passage": "The encoder is composed of a stack of N = 6 identical layers. The decoder is also composed of a stack of N = 6 identical layers.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-003",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training.",
+    "passage": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-004",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format.",
+    "passage": "Our basic model follows the Transformer encoder-decoder architecture and casts every task as feeding text as input and training the model to generate target text.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-005",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling.",
+    "passage": "We introduce Denoising Diffusion Implicit Models (DDIMs), a class of iterative implicit probabilistic models with the same training objective as DDPMs via non-Markovian forward processes.",
+    "paper_id": "2010.02502",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-006",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax. [audit-batch-2]",
+    "passage": "We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-007",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers. [audit-batch-2]",
+    "passage": "The encoder is composed of a stack of N = 6 identical layers. The decoder is also composed of a stack of N = 6 identical layers.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-008",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training. [audit-batch-2]",
+    "passage": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-009",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format. [audit-batch-2]",
+    "passage": "Our basic model follows the Transformer encoder-decoder architecture and casts every task as feeding text as input and training the model to generate target text.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-010",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling. [audit-batch-2]",
+    "passage": "We introduce Denoising Diffusion Implicit Models (DDIMs), a class of iterative implicit probabilistic models with the same training objective as DDPMs via non-Markovian forward processes.",
+    "paper_id": "2010.02502",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-011",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax. [audit-batch-3]",
+    "passage": "We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-012",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers. [audit-batch-3]",
+    "passage": "The encoder is composed of a stack of N = 6 identical layers. The decoder is also composed of a stack of N = 6 identical layers.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-013",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training. [audit-batch-3]",
+    "passage": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-014",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format. [audit-batch-3]",
+    "passage": "Our basic model follows the Transformer encoder-decoder architecture and casts every task as feeding text as input and training the model to generate target text.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-015",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling. [audit-batch-3]",
+    "passage": "We introduce Denoising Diffusion Implicit Models (DDIMs), a class of iterative implicit probabilistic models with the same training objective as DDPMs via non-Markovian forward processes.",
+    "paper_id": "2010.02502",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-016",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax. [audit-batch-4]",
+    "passage": "We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-017",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers. [audit-batch-4]",
+    "passage": "The encoder is composed of a stack of N = 6 identical layers. The decoder is also composed of a stack of N = 6 identical layers.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-018",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training. [audit-batch-4]",
+    "passage": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-019",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format. [audit-batch-4]",
+    "passage": "Our basic model follows the Transformer encoder-decoder architecture and casts every task as feeding text as input and training the model to generate target text.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-020",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling. [audit-batch-4]",
+    "passage": "We introduce Denoising Diffusion Implicit Models (DDIMs), a class of iterative implicit probabilistic models with the same training objective as DDPMs via non-Markovian forward processes.",
+    "paper_id": "2010.02502",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-021",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax. [audit-batch-5]",
+    "passage": "We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-022",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers. [audit-batch-5]",
+    "passage": "The encoder is composed of a stack of N = 6 identical layers. The decoder is also composed of a stack of N = 6 identical layers.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-023",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training. [audit-batch-5]",
+    "passage": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-024",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format. [audit-batch-5]",
+    "passage": "Our basic model follows the Transformer encoder-decoder architecture and casts every task as feeding text as input and training the model to generate target text.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-025",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling. [audit-batch-5]",
+    "passage": "We introduce Denoising Diffusion Implicit Models (DDIMs), a class of iterative implicit probabilistic models with the same training objective as DDPMs via non-Markovian forward processes.",
+    "paper_id": "2010.02502",
+    "chunk_id": "",
+    "gold_label": "Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-026",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs.",
+    "passage": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-027",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl.",
+    "passage": "BERT_LARGE has L=24 layers, H=1024 hidden size, A=16 self-attention heads, Total Parameters=340M. Pre-training used BooksCorpus and English Wikipedia.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-028",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay.",
+    "passage": "Our largest model, T5-11B, achieves state-of-the-art results on GLUE, SuperGLUE, and SQuAD using an inverse square-root learning rate schedule during pre-training.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-029",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3.",
+    "passage": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into attention projection matrices W_q and W_v.",
+    "paper_id": "2106.09685",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-030",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder.",
+    "passage": "LDM applies diffusion models in the latent space of powerful pretrained autoencoders and supports general conditioning via cross-attention.",
+    "paper_id": "2112.10752",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-031",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs. [audit-batch-2]",
+    "passage": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-032",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl. [audit-batch-2]",
+    "passage": "BERT_LARGE has L=24 layers, H=1024 hidden size, A=16 self-attention heads, Total Parameters=340M. Pre-training used BooksCorpus and English Wikipedia.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-033",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay. [audit-batch-2]",
+    "passage": "Our largest model, T5-11B, achieves state-of-the-art results on GLUE, SuperGLUE, and SQuAD using an inverse square-root learning rate schedule during pre-training.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-034",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3. [audit-batch-2]",
+    "passage": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into attention projection matrices W_q and W_v.",
+    "paper_id": "2106.09685",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-035",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder. [audit-batch-2]",
+    "passage": "LDM applies diffusion models in the latent space of powerful pretrained autoencoders and supports general conditioning via cross-attention.",
+    "paper_id": "2112.10752",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-036",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs. [audit-batch-3]",
+    "passage": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-037",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl. [audit-batch-3]",
+    "passage": "BERT_LARGE has L=24 layers, H=1024 hidden size, A=16 self-attention heads, Total Parameters=340M. Pre-training used BooksCorpus and English Wikipedia.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-038",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay. [audit-batch-3]",
+    "passage": "Our largest model, T5-11B, achieves state-of-the-art results on GLUE, SuperGLUE, and SQuAD using an inverse square-root learning rate schedule during pre-training.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-039",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3. [audit-batch-3]",
+    "passage": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into attention projection matrices W_q and W_v.",
+    "paper_id": "2106.09685",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-040",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder. [audit-batch-3]",
+    "passage": "LDM applies diffusion models in the latent space of powerful pretrained autoencoders and supports general conditioning via cross-attention.",
+    "paper_id": "2112.10752",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-041",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs. [audit-batch-4]",
+    "passage": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-042",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl. [audit-batch-4]",
+    "passage": "BERT_LARGE has L=24 layers, H=1024 hidden size, A=16 self-attention heads, Total Parameters=340M. Pre-training used BooksCorpus and English Wikipedia.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-043",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay. [audit-batch-4]",
+    "passage": "Our largest model, T5-11B, achieves state-of-the-art results on GLUE, SuperGLUE, and SQuAD using an inverse square-root learning rate schedule during pre-training.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-044",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3. [audit-batch-4]",
+    "passage": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into attention projection matrices W_q and W_v.",
+    "paper_id": "2106.09685",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-045",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder. [audit-batch-4]",
+    "passage": "LDM applies diffusion models in the latent space of powerful pretrained autoencoders and supports general conditioning via cross-attention.",
+    "paper_id": "2112.10752",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-046",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs. [audit-batch-5]",
+    "passage": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model / h = 64.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-047",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl. [audit-batch-5]",
+    "passage": "BERT_LARGE has L=24 layers, H=1024 hidden size, A=16 self-attention heads, Total Parameters=340M. Pre-training used BooksCorpus and English Wikipedia.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-048",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay. [audit-batch-5]",
+    "passage": "Our largest model, T5-11B, achieves state-of-the-art results on GLUE, SuperGLUE, and SQuAD using an inverse square-root learning rate schedule during pre-training.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-049",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3. [audit-batch-5]",
+    "passage": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into attention projection matrices W_q and W_v.",
+    "paper_id": "2106.09685",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-050",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder. [audit-batch-5]",
+    "passage": "LDM applies diffusion models in the latent space of powerful pretrained autoencoders and supports general conditioning via cross-attention.",
+    "paper_id": "2112.10752",
+    "chunk_id": "",
+    "gold_label": "Partially Supported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-051",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision.",
+    "passage": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models, each training step took about 0.4 seconds.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-052",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings.",
+    "passage": "BERT uses learned positional embeddings with supported sequence lengths up to 512 tokens.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-053",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption.",
+    "passage": "T5 adopts a standard encoder-decoder Transformer implementation with relative position embeddings.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-054",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss.",
+    "passage": "DDPM trains a parameterized Markov chain using variational inference to reverse a gradual Gaussian noise corruption process.",
+    "paper_id": "2006.11239",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-055",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search.",
+    "passage": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters.",
+    "paper_id": "2305.14314",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-056",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision. [audit-batch-2]",
+    "passage": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models, each training step took about 0.4 seconds.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-057",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings. [audit-batch-2]",
+    "passage": "BERT uses learned positional embeddings with supported sequence lengths up to 512 tokens.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-058",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption. [audit-batch-2]",
+    "passage": "T5 adopts a standard encoder-decoder Transformer implementation with relative position embeddings.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-059",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss. [audit-batch-2]",
+    "passage": "DDPM trains a parameterized Markov chain using variational inference to reverse a gradual Gaussian noise corruption process.",
+    "paper_id": "2006.11239",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-060",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search. [audit-batch-2]",
+    "passage": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters.",
+    "paper_id": "2305.14314",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-061",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision. [audit-batch-3]",
+    "passage": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models, each training step took about 0.4 seconds.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-062",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings. [audit-batch-3]",
+    "passage": "BERT uses learned positional embeddings with supported sequence lengths up to 512 tokens.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-063",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption. [audit-batch-3]",
+    "passage": "T5 adopts a standard encoder-decoder Transformer implementation with relative position embeddings.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-064",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss. [audit-batch-3]",
+    "passage": "DDPM trains a parameterized Markov chain using variational inference to reverse a gradual Gaussian noise corruption process.",
+    "paper_id": "2006.11239",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-065",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search. [audit-batch-3]",
+    "passage": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters.",
+    "paper_id": "2305.14314",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-066",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision. [audit-batch-4]",
+    "passage": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models, each training step took about 0.4 seconds.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-067",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings. [audit-batch-4]",
+    "passage": "BERT uses learned positional embeddings with supported sequence lengths up to 512 tokens.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-068",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption. [audit-batch-4]",
+    "passage": "T5 adopts a standard encoder-decoder Transformer implementation with relative position embeddings.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-069",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss. [audit-batch-4]",
+    "passage": "DDPM trains a parameterized Markov chain using variational inference to reverse a gradual Gaussian noise corruption process.",
+    "paper_id": "2006.11239",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-070",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search. [audit-batch-4]",
+    "passage": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters.",
+    "paper_id": "2305.14314",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-071",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision. [audit-batch-5]",
+    "passage": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models, each training step took about 0.4 seconds.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-072",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings. [audit-batch-5]",
+    "passage": "BERT uses learned positional embeddings with supported sequence lengths up to 512 tokens.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-073",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption. [audit-batch-5]",
+    "passage": "T5 adopts a standard encoder-decoder Transformer implementation with relative position embeddings.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-074",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss. [audit-batch-5]",
+    "passage": "DDPM trains a parameterized Markov chain using variational inference to reverse a gradual Gaussian noise corruption process.",
+    "paper_id": "2006.11239",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-075",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search. [audit-batch-5]",
+    "passage": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters.",
+    "paper_id": "2305.14314",
+    "chunk_id": "",
+    "gold_label": "Unsupported",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-076",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers.",
+    "passage": "We employ a residual connection around each of the two sub-layers, followed by layer normalization.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-077",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model.",
+    "passage": "Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-078",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks.",
+    "passage": "In contrast to BERT's encoder-only design, T5 employs a standard encoder-decoder Transformer architecture for all tasks.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-079",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks.",
+    "passage": "Removing the NSP loss matches or slightly improves downstream task performance compared to BERT.",
+    "paper_id": "1907.11692",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-080",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet.",
+    "passage": "Classifier-free guidance avoids training a separate classifier model by jointly training conditional and unconditional diffusion scores with conditioning dropout.",
+    "paper_id": "2207.12598",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-081",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers. [audit-batch-2]",
+    "passage": "We employ a residual connection around each of the two sub-layers, followed by layer normalization.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-082",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model. [audit-batch-2]",
+    "passage": "Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-083",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks. [audit-batch-2]",
+    "passage": "In contrast to BERT's encoder-only design, T5 employs a standard encoder-decoder Transformer architecture for all tasks.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-084",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks. [audit-batch-2]",
+    "passage": "Removing the NSP loss matches or slightly improves downstream task performance compared to BERT.",
+    "paper_id": "1907.11692",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-085",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet. [audit-batch-2]",
+    "passage": "Classifier-free guidance avoids training a separate classifier model by jointly training conditional and unconditional diffusion scores with conditioning dropout.",
+    "paper_id": "2207.12598",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-086",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers. [audit-batch-3]",
+    "passage": "We employ a residual connection around each of the two sub-layers, followed by layer normalization.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-087",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model. [audit-batch-3]",
+    "passage": "Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-088",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks. [audit-batch-3]",
+    "passage": "In contrast to BERT's encoder-only design, T5 employs a standard encoder-decoder Transformer architecture for all tasks.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-089",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks. [audit-batch-3]",
+    "passage": "Removing the NSP loss matches or slightly improves downstream task performance compared to BERT.",
+    "paper_id": "1907.11692",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-090",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet. [audit-batch-3]",
+    "passage": "Classifier-free guidance avoids training a separate classifier model by jointly training conditional and unconditional diffusion scores with conditioning dropout.",
+    "paper_id": "2207.12598",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-091",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers. [audit-batch-4]",
+    "passage": "We employ a residual connection around each of the two sub-layers, followed by layer normalization.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-092",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model. [audit-batch-4]",
+    "passage": "Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-093",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks. [audit-batch-4]",
+    "passage": "In contrast to BERT's encoder-only design, T5 employs a standard encoder-decoder Transformer architecture for all tasks.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-094",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks. [audit-batch-4]",
+    "passage": "Removing the NSP loss matches or slightly improves downstream task performance compared to BERT.",
+    "paper_id": "1907.11692",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-095",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet. [audit-batch-4]",
+    "passage": "Classifier-free guidance avoids training a separate classifier model by jointly training conditional and unconditional diffusion scores with conditioning dropout.",
+    "paper_id": "2207.12598",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-096",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers. [audit-batch-5]",
+    "passage": "We employ a residual connection around each of the two sub-layers, followed by layer normalization.",
+    "paper_id": "1706.03762",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-097",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model. [audit-batch-5]",
+    "passage": "Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context.",
+    "paper_id": "1810.04805",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-098",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks. [audit-batch-5]",
+    "passage": "In contrast to BERT's encoder-only design, T5 employs a standard encoder-decoder Transformer architecture for all tasks.",
+    "paper_id": "1910.10683",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-099",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks. [audit-batch-5]",
+    "passage": "Removing the NSP loss matches or slightly improves downstream task performance compared to BERT.",
+    "paper_id": "1907.11692",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  },
+  {
+    "pair_id": "VP-100",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet. [audit-batch-5]",
+    "passage": "Classifier-free guidance avoids training a separate classifier model by jointly training conditional and unconditional diffusion scores with conditioning dropout.",
+    "paper_id": "2207.12598",
+    "chunk_id": "",
+    "gold_label": "Contradicted",
+    "needs_human_review": true
+  }
+]

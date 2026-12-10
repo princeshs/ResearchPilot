@@ -1,0 +1,50 @@
+[
+  {
+    "question_id": "QASPER-01",
+    "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k)?",
+    "gold_answer": "For large d_k, dot products grow large in magnitude (variance d_k), pushing softmax into regions with extremely small gradients; dividing by sqrt(d_k) counteracts this.",
+    "gold_paper_ids": [
+      "1706.03762"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "single_paper",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "QASPER-02",
+    "question": "What optimizer and learning rate schedule were used to train the base Transformer?",
+    "gold_answer": "Adam with beta1=0.9, beta2=0.98, epsilon=1e-9 and a warmup schedule increasing linearly for 4000 warmup steps then decreasing proportionally to the inverse square root of step_num.",
+    "gold_paper_ids": [
+      "1706.03762"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "single_paper",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "QASPER-03",
+    "question": "What two pre-training tasks does BERT use, and what percentage of tokens are masked?",
+    "gold_answer": "BERT uses Masked Language Modeling (MLM), masking 15% of WordPiece tokens per sequence, and Next Sentence Prediction (NSP).",
+    "gold_paper_ids": [
+      "1810.04805"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "single_paper",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  },
+  {
+    "question_id": "QASPER-04",
+    "question": "What pre-training corpus was introduced in the T5 paper?",
+    "gold_answer": "The Colossal Clean Crawled Corpus (C4), roughly 750 GB of cleaned English web text derived from Common Crawl.",
+    "gold_paper_ids": [
+      "1910.10683"
+    ],
+    "gold_chunk_ids": [],
+    "question_type": "single_paper",
+    "cluster": "transformer",
+    "needs_chunk_verification": true
+  }
+]

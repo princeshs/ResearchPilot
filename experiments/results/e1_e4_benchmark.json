@@ -1,0 +1,1111 @@
+{
+  "dataset_path": "/home/prince/Desktop/Projects/ResearchPilot/data/eval/test_questions.json",
+  "qdrant_collection": "researchpilot_chunks",
+  "writer_model": "gemini-3.6-flash (dry-run)",
+  "judge_model": "heuristic-dry-run",
+  "bootstrap_resamples": 1000,
+  "arms": {
+    "E1": {
+      "arm_name": "E1",
+      "retrieval_mode": "vector_only",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 0.8333,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.9333,
+        "ci_low": 0.8,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.7522,
+        "ci_low": 0.6842,
+        "ci_high": 0.8333
+      },
+      "answer_relevancy": {
+        "mean": 0.2143,
+        "ci_low": 0.1786,
+        "ci_high": 0.25
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.007,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "1706.03762::p4::c0010",
+            "1706.03762::p10::c0038",
+            "1706.03762::p1::c0003",
+            "1910.10683::p5::c0013"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1910.10683"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 0.164,
+          "faithfulness": 0.8333,
+          "answer_relevancy": 0.1786,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p14::c0060",
+            "1910.10683::p22::c0065",
+            "1910.10683::p21::c0064",
+            "1910.10683::p10::c0030",
+            "1810.04805::p1::c0001"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683",
+            "1810.04805"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.006,
+          "faithfulness": 0.7391,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## A.4 Comparison of BERT, ELMo ,and OpenAI GPT Here we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons between the model architectures are shown visually [1810.0"
+        },
+        {
+          "question_id": "TEST-03",
+          "question": "How do positional encodings in the original Transformer compare with relative position embeddings in T5?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p5::c0013",
+            "1706.03762::p6::c0016",
+            "1910.10683::p5::c0014",
+            "1706.03762::p8::c0027",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "1706.03762",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.007,
+          "faithfulness": 0.6842,
+          "answer_relevancy": 0.25,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "[4. http://jalammar.github.io/illustrated-transformer/](http://jalammar.github.io/illustrated-transformer/) Since self-attention is order-independent (i.e. it is an operation on sets), it is common to provide an explicit position signal to "
+        }
+      ]
+    },
+    "E2": {
+      "arm_name": "E2",
+      "retrieval_mode": "hybrid",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 0.8333,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.7305,
+        "ci_low": 0.6739,
+        "ci_high": 0.8333
+      },
+      "answer_relevancy": {
+        "mean": 0.2143,
+        "ci_low": 0.1786,
+        "ci_high": 0.25
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.014,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "1706.03762::p4::c0010",
+            "1706.03762::p1::c0003",
+            "1706.03762::p10::c0038",
+            "1706.03762::p4::c0011"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.121,
+          "faithfulness": 0.8333,
+          "answer_relevancy": 0.1786,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p14::c0060",
+            "1910.10683::p24::c0074",
+            "1910.10683::p22::c0065",
+            "1910.10683::p21::c0064",
+            "1910.10683::p10::c0030"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.014,
+          "faithfulness": 0.6739,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## A.4 Comparison of BERT, ELMo ,and OpenAI GPT Here we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons between the model architectures are shown visually [1810.0"
+        },
+        {
+          "question_id": "TEST-03",
+          "question": "How do positional encodings in the original Transformer compare with relative position embeddings in T5?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p5::c0013",
+            "1706.03762::p6::c0016",
+            "1910.10683::p5::c0014",
+            "1706.03762::p8::c0027",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "1706.03762",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.014,
+          "faithfulness": 0.6842,
+          "answer_relevancy": 0.25,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "[4. http://jalammar.github.io/illustrated-transformer/](http://jalammar.github.io/illustrated-transformer/) Since self-attention is order-independent (i.e. it is an operation on sets), it is common to provide an explicit position signal to "
+        }
+      ]
+    },
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.8667,
+        "ci_low": 0.6,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.6871,
+        "ci_low": 0.6129,
+        "ci_high": 0.7561
+      },
+      "answer_relevancy": {
+        "mean": 0.2123,
+        "ci_low": 0.2083,
+        "ci_high": 0.2143
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 2.058,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "1810.04805::p5::c0017",
+            "1706.03762::p4::c0010",
+            "1910.10683::p37::c0114",
+            "1910.10683::p18::c0051"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1810.04805",
+            "1706.03762",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6,
+          "mrr": 1.0,
+          "latency_sec": 3.52,
+          "faithfulness": 0.7561,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p22::c0065",
+            "1810.04805::p8::c0033",
+            "1910.10683::p24::c0074",
+            "1910.10683::p22::c0066",
+            "1910.10683::p21::c0064"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "1810.04805",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.699,
+          "faithfulness": 0.6129,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "69.85 | 26.78 | 40.03 | 27.41 | | Deshuffling | 73.17 | 18.59 | 67.61 | 58.47 | 26.11 | 39.30 | 25.62 | Table 5: Comparison of variants of the BERT-style pre-training objective. [1910.10683::p22::c0065 | Exploring the Limits of Transfer Lea"
+        },
+        {
+          "question_id": "TEST-03",
+          "question": "How do positional encodings in the original Transformer compare with relative position embeddings in T5?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p6::c0016",
+            "1910.10683::p5::c0013",
+            "1910.10683::p5::c0014",
+            "1706.03762::p8::c0027",
+            "1706.03762::p3::c0007"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1910.10683",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 2.058,
+          "faithfulness": 0.6923,
+          "answer_relevancy": 0.2083,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.5 Positional Encoding Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative [1706.03762::p6::c0016 | Attention Is "
+        }
+      ]
+    },
+    "E4": {
+      "arm_name": "E4",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "langgraph_4node",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.8667,
+        "ci_low": 0.6,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.0185,
+        "ci_low": 0.0,
+        "ci_high": 0.0556
+      },
+      "answer_relevancy": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "citation_precision": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "median_latency_sec": 1.944,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "1810.04805::p5::c0017",
+            "1706.03762::p4::c0010",
+            "1910.10683::p37::c0114",
+            "1910.10683::p18::c0051"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1810.04805",
+            "1706.03762",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.6,
+          "mrr": 1.0,
+          "latency_sec": 1.944,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p22::c0065",
+            "1810.04805::p8::c0033",
+            "1910.10683::p24::c0074",
+            "1910.10683::p22::c0066",
+            "1910.10683::p21::c0064"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "1810.04805",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.874,
+          "faithfulness": 0.0556,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        },
+        {
+          "question_id": "TEST-03",
+          "question": "How do positional encodings in the original Transformer compare with relative position embeddings in T5?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p6::c0016",
+            "1910.10683::p5::c0013",
+            "1910.10683::p5::c0014",
+            "1706.03762::p8::c0027",
+            "1706.03762::p3::c0007"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1910.10683",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 2.084,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        }
+      ]
+    }
+  },
+  "qasper_arms": {
+    "E1": {
+      "arm_name": "E1",
+      "retrieval_mode": "vector_only",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.6667,
+        "ci_low": 0.4,
+        "ci_high": 0.8
+      },
+      "mrr": {
+        "mean": 0.8333,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.7559,
+        "ci_low": 0.6744,
+        "ci_high": 0.8333
+      },
+      "answer_relevancy": {
+        "mean": 0.2359,
+        "ci_low": 0.1053,
+        "ci_high": 0.375
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.012,
+      "per_question": [
+        {
+          "question_id": "QASPER-01",
+          "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k)?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p4::c0010",
+            "1706.03762::p1::c0003",
+            "1706.03762::p9::c0034",
+            "1910.10683::p4::c0010",
+            "1706.03762::p4::c0011"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1910.10683",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 0.012,
+          "faithfulness": 0.76,
+          "answer_relevancy": 0.1053,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.1 Scaled Dot-Product Attention We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products [1706.03762::p"
+        },
+        {
+          "question_id": "QASPER-02",
+          "question": "What optimizer and learning rate schedule were used to train the base Transformer?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p11::c0031",
+            "1706.03762::p7::c0023",
+            "1706.03762::p1::c0003",
+            "1910.10683::p12::c0034",
+            "1910.10683::p4::c0010"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "1706.03762",
+            "1706.03762",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 0.5,
+          "latency_sec": 0.012,
+          "faithfulness": 0.6744,
+          "answer_relevancy": 0.2273,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.1 Baseline Our goal for our baseline is to reflect typical, modern practice. We pre-train a standard Transformer (described in Section 2.1) using a simple denoising objective and then separately fine-tune on each of [1910.10683::p11::c"
+        },
+        {
+          "question_id": "QASPER-03",
+          "question": "What two pre-training tasks does BERT use, and what percentage of tokens are masked?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p12::c0054",
+            "1810.04805::p2::c0004",
+            "1910.10683::p21::c0063",
+            "1810.04805::p3::c0010",
+            "1810.04805::p16::c0069"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1810.04805",
+            "1910.10683",
+            "1810.04805",
+            "1810.04805"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 0.014,
+          "faithfulness": 0.8333,
+          "answer_relevancy": 0.375,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## A.1 Illustration of the Pre-training Tasks We provide examples of the pre-training tasks in the following. Masked LM and the Masking Procedure Assuming the unlabeled sentence is my dog is hairy, and during the [1810.04805::p12::c0054 | B"
+        }
+      ]
+    },
+    "E2": {
+      "arm_name": "E2",
+      "retrieval_mode": "hybrid",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.6667,
+        "ci_low": 0.2,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.7244,
+        "ci_low": 0.5161,
+        "ci_high": 0.8571
+      },
+      "answer_relevancy": {
+        "mean": 0.1374,
+        "ci_low": 0.1053,
+        "ci_high": 0.1818
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.021,
+      "per_question": [
+        {
+          "question_id": "QASPER-01",
+          "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k)?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p4::c0010",
+            "1706.03762::p1::c0003",
+            "1706.03762::p4::c0009",
+            "1706.03762::p5::c0012",
+            "1706.03762::p9::c0034"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 0.023,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.1053,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.1 Scaled Dot-Product Attention We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products [1706.03762::p"
+        },
+        {
+          "question_id": "QASPER-02",
+          "question": "What optimizer and learning rate schedule were used to train the base Transformer?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p7::c0023",
+            "1910.10683::p11::c0031",
+            "1910.10683::p38::c0117",
+            "1910.10683::p12::c0034",
+            "1910.10683::p38::c0118"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.021,
+          "faithfulness": 0.5161,
+          "answer_relevancy": 0.1818,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 5.3 Optimizer We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10-9 . We varied the learning rate over the course of training, according to the formula: [1706.03762::p7::c0023 | Attention Is All You Need, p.7], [1910.1068"
+        },
+        {
+          "question_id": "QASPER-03",
+          "question": "What two pre-training tasks does BERT use, and what percentage of tokens are masked?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p4::c0014",
+            "1810.04805::p12::c0054",
+            "1810.04805::p2::c0004",
+            "1810.04805::p1::c0003",
+            "1910.10683::p21::c0063"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 0.021,
+          "faithfulness": 0.8571,
+          "answer_relevancy": 0.125,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation. In order [1810.04805::p4::c0014 "
+        }
+      ]
+    },
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.9333,
+        "ci_low": 0.8,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.672,
+        "ci_low": 0.4828,
+        "ci_high": 0.8
+      },
+      "answer_relevancy": {
+        "mean": 0.1279,
+        "ci_low": 0.0909,
+        "ci_high": 0.1875
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 1.88,
+      "per_question": [
+        {
+          "question_id": "QASPER-01",
+          "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k)?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p4::c0010",
+            "1706.03762::p4::c0011",
+            "1706.03762::p5::c0012",
+            "1706.03762::p1::c0003",
+            "1706.03762::p4::c0009"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.889,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.1053,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.1 Scaled Dot-Product Attention We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products [1706.03762::p"
+        },
+        {
+          "question_id": "QASPER-02",
+          "question": "What optimizer and learning rate schedule were used to train the base Transformer?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p8::c0027",
+            "1910.10683::p38::c0118",
+            "1706.03762::p7::c0023",
+            "1706.03762::p8::c0028",
+            "1706.03762::p7::c0022"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 1.88,
+          "faithfulness": 0.4828,
+          "answer_relevancy": 0.0909,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "1021 | | Transformer (base model) | 27.3 | 38.1 | 3.3 · | 1018 | | Transformer (big) | 28.4 | 41.8 | 2.3 · 1019 | | Residual Dropout We apply dropout [33] [1706.03762::p8::c0027 | Attention Is All You Need, p.8], [1910.10683::p38::c0118 | E"
+        },
+        {
+          "question_id": "QASPER-03",
+          "question": "What two pre-training tasks does BERT use, and what percentage of tokens are masked?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p16::c0069",
+            "1810.04805::p13::c0056",
+            "1810.04805::p4::c0013",
+            "1810.04805::p8::c0033",
+            "1810.04805::p16::c0066"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1810.04805"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.866,
+          "faithfulness": 0.7333,
+          "answer_relevancy": 0.1875,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we [1810.04805::p16::c0069 | BERT: Pre-training of Deep Bidirecti"
+        }
+      ]
+    },
+    "E4": {
+      "arm_name": "E4",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "langgraph_4node",
+      "writer_model": "gemini-3.6-flash (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 3,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.9333,
+        "ci_low": 0.8,
+        "ci_high": 1.0
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "answer_relevancy": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "citation_precision": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "median_latency_sec": 1.864,
+      "per_question": [
+        {
+          "question_id": "QASPER-01",
+          "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k)?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p4::c0010",
+            "1706.03762::p4::c0011",
+            "1706.03762::p5::c0012",
+            "1706.03762::p1::c0003",
+            "1706.03762::p4::c0009"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.864,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        },
+        {
+          "question_id": "QASPER-02",
+          "question": "What optimizer and learning rate schedule were used to train the base Transformer?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p8::c0027",
+            "1910.10683::p38::c0118",
+            "1706.03762::p7::c0023",
+            "1706.03762::p8::c0028",
+            "1706.03762::p7::c0022"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "1910.10683",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.8,
+          "mrr": 1.0,
+          "latency_sec": 1.812,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        },
+        {
+          "question_id": "QASPER-03",
+          "question": "What two pre-training tasks does BERT use, and what percentage of tokens are masked?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p16::c0069",
+            "1810.04805::p13::c0056",
+            "1810.04805::p4::c0013",
+            "1810.04805::p8::c0033",
+            "1810.04805::p16::c0066"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1810.04805",
+            "1810.04805"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 1.0,
+          "mrr": 1.0,
+          "latency_sec": 1.881,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde"
+        }
+      ]
+    }
+  },
+  "verifier_benchmark": {
+    "model": "heuristic-dry-run",
+    "num_pairs": 12,
+    "macro_f1": 0.3056,
+    "accuracy": 0.3333,
+    "per_class": [
+      {
+        "label": "Supported",
+        "precision": 0.3333,
+        "recall": 0.3333,
+        "f1": 0.3333,
+        "support": 3
+      },
+      {
+        "label": "Partially Supported",
+        "precision": 0.1667,
+        "recall": 0.3333,
+        "f1": 0.2222,
+        "support": 3
+      },
+      {
+        "label": "Unsupported",
+        "precision": 0.6667,
+        "recall": 0.6667,
+        "f1": 0.6667,
+        "support": 3
+      },
+      {
+        "label": "Contradicted",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      }
+    ],
+    "labels_order": [
+      "Supported",
+      "Partially Supported",
+      "Unsupported",
+      "Contradicted"
+    ],
+    "confusion_matrix": [
+      [
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        0
+      ]
+    ]
+  },
+  "target_checks": [
+    {
+      "name": "Hybrid + Rerank Recall@5 Lift",
+      "target_description": "E3 improves Recall@5 by >= +0.10 (+10 pp) over E1",
+      "observed_value": "+0.1667 (0.8333 -> 1.0000)",
+      "passed": true
+    },
+    {
+      "name": "Multi-Agent Faithfulness",
+      "target_description": "E4 achieves Faithfulness >= 0.85",
+      "observed_value": "0.0185 [95% CI: 0.0000, 0.0556]",
+      "passed": false
+    },
+    {
+      "name": "End-to-End Median Latency",
+      "target_description": "E4 median latency < 90.0s",
+      "observed_value": "1.944s",
+      "passed": true
+    },
+    {
+      "name": "Multi-Agent Lift vs Single-Call E3",
+      "target_description": "E4 beats E3 by >= +0.05 on Faithfulness and Citation Precision",
+      "observed_value": "Faithfulness -0.6686, Citation Precision -1.0000",
+      "passed": false
+    },
+    {
+      "name": "Verifier Reliability (Macro-F1)",
+      "target_description": "Verifier Macro-F1 >= 0.80 across 4 statuses",
+      "observed_value": "0.3056 (n=12)",
+      "passed": false
+    }
+  ]
+}
