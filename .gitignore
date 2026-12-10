@@ -22,4 +22,5 @@ qdrant_data/
 # Frontend
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
 
