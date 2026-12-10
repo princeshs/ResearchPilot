@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from typing import Any, Literal
 
 from langgraph.graph import END, START, StateGraph
@@ -36,10 +36,13 @@ def build_research_graph(
     ingestor: DoclingPDFIngestor | None = None,
     chunker: SectionAwareChunker | None = None,
     writer_model: str | None = None,
+    allow_arxiv_ingestion: bool = True,
+    max_context_chunks: int = 24,
+    graph_candidates: Callable[[str, Sequence[str]], list[str]] | None = None,
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     """Compile the 4-node LangGraph state machine (`planner -> researcher -> writer -> verifier`)."""
     active_llm = llm_client or GeminiClient()
-    active_arxiv = arxiv_client or ArxivClient()
+    active_arxiv = (arxiv_client or ArxivClient()) if allow_arxiv_ingestion else None
 
     builder = StateGraph(ResearchState)
     builder.add_node("planner", make_planner_node(active_llm))
@@ -50,6 +53,8 @@ def build_research_graph(
             arxiv_client=active_arxiv,
             ingestor=ingestor,
             chunker=chunker,
+            max_context_chunks=max_context_chunks,
+            graph_candidates=graph_candidates,
         ),
     )
     builder.add_node("writer", make_writer_node(active_llm, model_name=writer_model))

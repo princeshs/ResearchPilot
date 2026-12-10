@@ -64,6 +64,12 @@ class Settings(BaseSettings):
     writer_model: str = Field(default="gemini-4-hydrogen")
     writer_thinking_level: str = Field(default="MEDIUM")
     max_verification_iterations: int = Field(default=2, ge=1, le=5)
+    allow_arxiv_ingestion: bool = True
+
+    neo4j_uri: str | None = None
+    neo4j_user: str = "neo4j"
+    neo4j_password: str | None = None
+    neo4j_database: str = "neo4j"
 
 
 @lru_cache(maxsize=1)

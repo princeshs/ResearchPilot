@@ -1,0 +1,363 @@
+{
+  "dataset_path": "data/eval/dev_questions.json",
+  "qdrant_collection": "researchpilot_chunks",
+  "writer_model": "gemini-3.5-flash-lite (dry-run)",
+  "judge_model": "heuristic-dry-run",
+  "bootstrap_resamples": 1000,
+  "arms": {
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.5-flash-lite (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 10,
+      "recall_at_5": {
+        "mean": 0.2685,
+        "ci_low": 0.1018,
+        "ci_high": 0.4537
+      },
+      "precision_at_5": {
+        "mean": 0.1556,
+        "ci_low": 0.0667,
+        "ci_high": 0.2667
+      },
+      "mrr": {
+        "mean": 0.3833,
+        "ci_low": 0.1108,
+        "ci_high": 0.6667
+      },
+      "faithfulness": {
+        "mean": 0.7929,
+        "ci_low": 0.7405,
+        "ci_high": 0.8362
+      },
+      "answer_relevancy": {
+        "mean": 0.2141,
+        "ci_low": 0.1504,
+        "ci_high": 0.2794
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 3.002,
+      "latency_ci": {
+        "mean": 3.0015,
+        "ci_low": 2.813,
+        "ci_high": 3.715
+      },
+      "abstention_count": 1,
+      "correct_abstentions": 1,
+      "per_question": [
+        {
+          "question_id": "DEV-01",
+          "question": "How does BERT's bidirectional encoder differ from the original Transformer encoder-decoder architecture?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "applsci-14-04316::p7::c0024",
+            "1810.04805::p1::c0001",
+            "1910.10683::p18::c0051",
+            "1810.04805::p3::c0010",
+            "1910.10683::p11::c0032"
+          ],
+          "retrieved_paper_ids": [
+            "applsci-14-04316",
+            "1810.04805",
+            "1910.10683",
+            "1810.04805",
+            "1910.10683"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 0.25,
+          "latency_sec": 4.263,
+          "faithfulness": 0.7619,
+          "answer_relevancy": 0.2273,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "output distribution over the target tokens. These trained weights can then be used with an auxiliary objective for classification tasks. The architecture used by the model can be seen in Figure 4. Figure 4. GPT [applsci-14-04316::p7::c0024 ",
+          "answer_markdown": "output distribution over the target tokens. These trained weights can then be used with an auxiliary objective for classification tasks. The architecture used by the model can be seen in Figure 4. Figure 4. GPT [applsci-14-04316::p7::c0024 | A Historical Survey of Advances in Transformer Architectures, p.7], [1810.04805::p1::c0001 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, p.1]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-02",
+          "question": "Compare the tokenization and input representation used in BERT versus T5.",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "1906.08237::p3::c0008",
+            "1906.08237::p2::c0007",
+            "1810.04805::p3::c0011",
+            "2205.11487::p21::c0061",
+            "1910.10683::p21::c0063"
+          ],
+          "retrieved_paper_ids": [
+            "1906.08237",
+            "1906.08237",
+            "1810.04805",
+            "2205.11487",
+            "1910.10683"
+          ],
+          "recall_at_5": 0.0,
+          "precision_at_5": 0.0,
+          "mrr": 0.0,
+          "latency_sec": 3.99,
+          "faithfulness": 0.6957,
+          "answer_relevancy": 0.0769,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "| ˆx) = T∑ t=1 mt log exp (Hθ(ˆx)⊤t e(xt)) ∑x′ exp (Hθ(ˆx)⊤t e(x′ )), (2)$$ where mt = 1 indicates xt is masked, and Hθ is a Transformer that maps a length-T text sequence [1906.08237::p3::c0008 | XLNet: Generalized Autoregressive Pretraini",
+          "answer_markdown": "| ˆx) = T∑ t=1 mt log exp (Hθ(ˆx)⊤t e(xt)) ∑x′ exp (Hθ(ˆx)⊤t e(x′ )), (2)$$ where mt = 1 indicates xt is masked, and Hθ is a Transformer that maps a length-T text sequence [1906.08237::p3::c0008 | XLNet: Generalized Autoregressive Pretraining for Language Understanding, p.3], [1906.08237::p2::c0007 | XLNet: Generalized Autoregressive Pretraining for Language Understanding, p.2]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-03",
+          "question": "How do RoBERTa and ALBERT modify BERT's Next Sentence Prediction (NSP) objective?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "1907.11692::p2::c0007",
+            "1909.11942::p2::c0005",
+            "1907.11692::p10::c0049",
+            "1907.11692::p4::c0020",
+            "1909.11942::p8::c0031"
+          ],
+          "retrieved_paper_ids": [
+            "1907.11692",
+            "1909.11942",
+            "1907.11692",
+            "1907.11692",
+            "1909.11942"
+          ],
+          "recall_at_5": 0.0,
+          "precision_at_5": 0.0,
+          "mrr": 0.0,
+          "latency_sec": 3.715,
+          "faithfulness": 0.6585,
+          "answer_relevancy": 0.2857,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 2.3 Training Objectives During pretraining, BERT uses two objectives: masked language modeling and next sentence prediction. Masked Language Model (MLM) A random sample of the tokens in the input sequence is selected and replaced [1907.1",
+          "answer_markdown": "## 2.3 Training Objectives During pretraining, BERT uses two objectives: masked language modeling and next sentence prediction. Masked Language Model (MLM) A random sample of the tokens in the input sequence is selected and replaced [1907.11692::p2::c0007 | RoBERTa: A Robustly Optimized BERT Pretraining Approach, p.2], [1909.11942::p2::c0005 | ALBERT: A Lite BERT for Self-supervised Learning of Language Representations, p.2]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-04",
+          "question": "How do LoRA and QLoRA reduce memory footprint when fine-tuning large language models?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2305.14314::p1::c0001",
+            "2305.14314::p1::c0003",
+            "2305.14314::p2::c0004",
+            "2305.14314::p2::c0007",
+            "2106.09685::p1::c0001"
+          ],
+          "retrieved_paper_ids": [
+            "2305.14314",
+            "2305.14314",
+            "2305.14314",
+            "2305.14314",
+            "2106.09685"
+          ],
+          "recall_at_5": 0.6667,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 2.813,
+          "faithfulness": 0.875,
+          "answer_relevancy": 0.1034,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## Abstract We present QLORA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLORA backpropagates gradients ",
+          "answer_markdown": "## Abstract We present QLORA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLORA backpropagates gradients [2305.14314::p1::c0001 | QLoRA: Efficient Finetuning of Quantized LLMs, p.1], [2305.14314::p1::c0003 | QLoRA: Efficient Finetuning of Quantized LLMs, p.1]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-05",
+          "question": "Compare exact attention computation in FlashAttention against standard Transformer self-attention.",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2205.14135::p1::c0001",
+            "2205.14135::p9::c0036",
+            "2205.14135::p5::c0020",
+            "2205.14135::p4::c0014",
+            "2205.14135::p2::c0005"
+          ],
+          "retrieved_paper_ids": [
+            "2205.14135",
+            "2205.14135",
+            "2205.14135",
+            "2205.14135",
+            "2205.14135"
+          ],
+          "recall_at_5": 0.25,
+          "precision_at_5": 0.2,
+          "mrr": 0.2,
+          "latency_sec": 3.004,
+          "faithfulness": 0.8378,
+          "answer_relevancy": 0.2121,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## Abstract Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading ",
+          "answer_markdown": "## Abstract Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. Approximate attention methods have attempted to address this problem by trading off [2205.14135::p1::c0001 | FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, p.1], [2205.14135::p9::c0036 | FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, p.9]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-06",
+          "question": "How does DDIM accelerate sampling compared to DDPM without retraining?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2010.02502::p1::c0001",
+            "2010.02502::p6::c0022",
+            "2010.02502::p2::c0005",
+            "2010.02502::p9::c0031",
+            "2010.02502::p7::c0026"
+          ],
+          "retrieved_paper_ids": [
+            "2010.02502",
+            "2010.02502",
+            "2010.02502",
+            "2010.02502",
+            "2010.02502"
+          ],
+          "recall_at_5": 0.6667,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 2.771,
+          "faithfulness": 0.8824,
+          "answer_relevancy": 0.16,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## ABSTRACT Denoising diffusion probabilistic models (DDPMs) have achieved high quality image generation without adversarial training, yet they require simulating a Markov chain for many steps in order to produce a sample. To accelerate sam",
+          "answer_markdown": "## ABSTRACT Denoising diffusion probabilistic models (DDPMs) have achieved high quality image generation without adversarial training, yet they require simulating a Markov chain for many steps in order to produce a sample. To accelerate sampling, [2010.02502::p1::c0001 | Denoising Diffusion Implicit Models, p.1], [2010.02502::p6::c0022 | Denoising Diffusion Implicit Models, p.6]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-07",
+          "question": "Compare Classifier Guidance in Diffusion Models Beat GANs with Classifier-Free Guidance (CFG).",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2207.12598::p2::c0005",
+            "2112.10741::p9::c0027",
+            "2207.12598::p1::c0001",
+            "2112.10741::p5::c0011",
+            "2105.05233::p13::c0052"
+          ],
+          "retrieved_paper_ids": [
+            "2207.12598",
+            "2112.10741",
+            "2207.12598",
+            "2112.10741",
+            "2105.05233"
+          ],
+          "recall_at_5": 0.0,
+          "precision_at_5": 0.0,
+          "mrr": 0.0,
+          "latency_sec": 2.846,
+          "faithfulness": 0.814,
+          "answer_relevancy": 0.1923,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "with nonparameteric generators; this also raises the question of whether classifier-guided diffusion models perform well on classifier-based metrics because they are beginning to resemble GANs, which are already known to perform well on suc",
+          "answer_markdown": "with nonparameteric generators; this also raises the question of whether classifier-guided diffusion models perform well on classifier-based metrics because they are beginning to resemble GANs, which are already known to perform well on such metrics. [2207.12598::p2::c0005 | Classifier-Free Diffusion Guidance, p.2], [2112.10741::p9::c0027 | GLIDE: Towards Photorealistic Image Generation and Editing with Text-Guided Diffusion Models, p.9]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-08",
+          "question": "How does Latent Diffusion (LDM) differ from pixel-space DDPM in computational efficiency?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2112.10752::p5::c0021",
+            "2212.09748::p4::c0011",
+            "2112.10752::p2::c0007",
+            "2112.10752::p5::c0019",
+            "2112.10752::p23::c0100"
+          ],
+          "retrieved_paper_ids": [
+            "2112.10752",
+            "2212.09748",
+            "2112.10752",
+            "2112.10752",
+            "2112.10752"
+          ],
+          "recall_at_5": 0.0,
+          "precision_at_5": 0.0,
+          "mrr": 0.0,
+          "latency_sec": 2.773,
+          "faithfulness": 0.7895,
+          "answer_relevancy": 0.2692,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "strike a good balance between efficiency and perceptually faithful results, which manifests in a significant FID [29] gap of 38 between pixel-based diffusion (LDM-1) and LDM-8 after 2M training steps. In Fig. 7, we compare [2112.10752::p5::",
+          "answer_markdown": "strike a good balance between efficiency and perceptually faithful results, which manifests in a significant FID [29] gap of 38 between pixel-based diffusion (LDM-1) and LDM-8 after 2M training steps. In Fig. 7, we compare [2112.10752::p5::c0021 | High-Resolution Image Synthesis with Latent Diffusion Models, p.5], [2212.09748::p4::c0011 | Scalable Diffusion Models with Transformers, p.4]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-09",
+          "question": "How does DiT replace the U-Net backbone commonly used in DDPM and LDM?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "2212.09748::p1::c0001",
+            "2212.09748::p2::c0003",
+            "2212.09748::p12::c0052",
+            "2212.09748::p13::c0060",
+            "2212.09748::p13::c0061"
+          ],
+          "retrieved_paper_ids": [
+            "2212.09748",
+            "2212.09748",
+            "2212.09748",
+            "2212.09748",
+            "2212.09748"
+          ],
+          "recall_at_5": 0.3333,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 3.092,
+          "faithfulness": 0.8214,
+          "answer_relevancy": 0.4,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## Abstract We explore a new class of diffusion models based on the transformer architecture. We train latent diffusion models of images, replacing the commonly-used U-Net backbone with a transformer that operates on latent patches. [2212.0",
+          "answer_markdown": "## Abstract We explore a new class of diffusion models based on the transformer architecture. We train latent diffusion models of images, replacing the commonly-used U-Net backbone with a transformer that operates on latent patches. [2212.09748::p1::c0001 | Scalable Diffusion Models with Transformers, p.1], [2212.09748::p2::c0003 | Scalable Diffusion Models with Transformers, p.2]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "DEV-10",
+          "question": "What is the standard cooking time and internal temperature for baking sourdough bread?",
+          "gold_granularity": "abstention",
+          "retrieved_chunk_ids": [],
+          "retrieved_paper_ids": [],
+          "recall_at_5": 0.0,
+          "precision_at_5": 0.0,
+          "mrr": 0.0,
+          "latency_sec": 2.999,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": true,
+          "answer_preview": "Abstained cleanly: no chunks met confidence threshold. [Unsupported]",
+          "answer_markdown": "Abstained cleanly: no chunks met confidence threshold. [Unsupported]",
+          "expected_abstention": true,
+          "question_type": "abstention"
+        }
+      ]
+    }
+  },
+  "qasper_arms": {},
+  "verifier_benchmark": null,
+  "protocol_id": "d2d5f285a3f7548f829dde71509db6fdd84b1a7cf83f53aec750bbd47d6647aa",
+  "writer_thinking_level": "MEDIUM",
+  "evidence_budget": 5,
+  "dry_run": true,
+  "paired_deltas": {},
+  "target_checks": []
+}

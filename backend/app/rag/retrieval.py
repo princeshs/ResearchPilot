@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -168,8 +168,12 @@ class HybridRetriever:
 
     def has_paper(self, paper_id: str) -> bool:
         """Return True if at least one chunk for `paper_id` is indexed in Qdrant."""
+        return self.count_paper_chunks(paper_id) > 0
+
+    def count_paper_chunks(self, paper_id: str) -> int:
+        """Return the exact number of indexed points for a paper."""
         if not self.client.collection_exists(self.collection_name):
-            return False
+            return 0
         res = self.client.count(
             collection_name=self.collection_name,
             count_filter=models.Filter(
@@ -182,7 +186,7 @@ class HybridRetriever:
             ),
             exact=True,
         )
-        return int(res.count) > 0
+        return int(res.count)
 
     def delete_paper_chunks(self, paper_id: str) -> None:
         """Delete all indexed chunks belonging to `paper_id`."""
@@ -321,6 +325,7 @@ class HybridRetriever:
         paper_ids: Sequence[str] | None = None,
         min_rerank_score: float | None = None,
         enforce_threshold: bool = True,
+        graph_candidates: Callable[[str, Sequence[str]], list[str]] | None = None,
     ) -> list[RetrievalResult]:
         """Search indexed chunks under `vector_only`, `hybrid`, or `hybrid_rerank`."""
         active_mode = RetrievalMode(mode)
@@ -375,17 +380,28 @@ class HybridRetriever:
             candidate_k=candidate_k,
             query_filter=query_filter,
         )
-        valid_candidates = [pt for pt in candidates if pt.payload is not None]
-        if not valid_candidates:
+        evidence = {
+            pt.id: (DocumentChunk.model_validate(pt.payload), float(pt.score))
+            for pt in candidates if pt.payload is not None
+        }
+        if graph_candidates is not None:
+            seed_ids = list(dict.fromkeys(chunk.paper_id for chunk, _ in evidence.values()))[:5]
+            graph_ids = graph_candidates(query, seed_ids)
+            extra_ids = list(dict.fromkeys(_deterministic_point_id(cid) for cid in graph_ids))
+            extra_ids = [pid for pid in extra_ids if pid not in evidence][:candidate_k]
+            if extra_ids:
+                for point in self.client.retrieve(self.collection_name, extra_ids, with_payload=True):
+                    if point.payload:
+                        chunk = DocumentChunk.model_validate(point.payload)
+                        if not paper_ids or chunk.paper_id in paper_ids:
+                            evidence[point.id] = (chunk, None)
+        if not evidence:
             return []
 
-        chunks = [DocumentChunk.model_validate(pt.payload) for pt in valid_candidates]
-        pairs = [(query, chunk.text) for chunk in chunks]
-        rerank_scores = self.reranker.predict(pairs)
-
+        rerank_scores = self.reranker.predict([(query, chunk.text) for chunk, _ in evidence.values()])
         scored = [
-            (chunk, float(pt.score), float(rr_score))
-            for chunk, pt, rr_score in zip(chunks, valid_candidates, rerank_scores)
+            (chunk, rrf_score, float(rr_score))
+            for (chunk, rrf_score), rr_score in zip(evidence.values(), rerank_scores, strict=True)
         ]
         scored.sort(key=lambda item: item[2], reverse=True)
 

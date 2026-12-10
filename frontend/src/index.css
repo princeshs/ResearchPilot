@@ -117,3 +117,33 @@
   padding: 0.4rem 0;
 }
 
+
+@media print {
+  .research-controls,
+  .report-controls {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .research-report {
+    margin: 0;
+  }
+
+  .research-report a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .research-report h2,
+  .research-report h3 {
+    break-after: avoid;
+  }
+
+  .research-report li,
+  .research-report tr {
+    break-inside: avoid;
+  }
+}

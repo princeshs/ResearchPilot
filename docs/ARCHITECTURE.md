@@ -30,7 +30,7 @@ flowchart TB
         CHK["SectionAwareChunker\n300-400 tokens (~50 overlap)\nWordPiece-safe for 512-tok Reranker"]
         QD["Qdrant Unified Collection\nDense (BAAI/bge-small-en-v1.5) + Sparse (Qdrant/bm25)\nRRF Fusion -> Cross-Encoder Reranker + Abstention"]
         SQL["SQLite Caches\narxiv_cache.db & s2_cache.db"]
-        KG["V3 Planned: Neo4j GraphRAG\nCanonicalized Entities + Multi-hop Edges"]
+        KG["V3: Neo4j GraphRAG\nCanonicalized Entities + Multi-hop Edges"]
     end
 
     UI <-->|"HTTP / SSE (/api proxy)"| API
@@ -47,7 +47,7 @@ flowchart TB
 
 ### A. Discovery & Caching (`arxiv_client.py`, `s2_client.py`)
 - **`ArxivClient`** (`backend/app/rag/arxiv_client.py`): Fetches Atom XML metadata and PDFs into `data/papers/` using `httpx`, polite rate-limiting, `tenacity` exponential backoff, and a persistent SQLite cache (`data/cache/arxiv_cache.db`).
-- **`SemanticScholarClient`** (`backend/app/rag/s2_client.py`): Fetches paper metadata, citation counts, and reference/citation graphs into `data/cache/s2_cache.db` with `429` retry + circuit-breaker protection, preparing `CITES` edges for V3 GraphRAG.
+- **`SemanticScholarClient`** (`backend/app/rag/s2_client.py`): Fetches paper metadata, citation counts, and reference/citation graphs into `data/cache/s2_cache.db` with `429` retry + circuit-breaker protection, supplying `CITES` edges for V3 GraphRAG.
 
 ### B. Structure-Preserving Parsing & Token-Safe Chunking (`ingestion.py`, `chunking.py`)
 - **`DoclingPDFIngestor`** (`backend/app/rag/ingestion.py`): Uses **Docling** (`DocumentConverter` with `TableFormerMode.FAST` and `low_memory=True` batching) rather than naive raw text extractors so two-column reading order, Markdown tables, and formula text (`_backfill_formula_text`) remain intact.
@@ -89,5 +89,5 @@ Every ablation arm fixes the final report generator (`gemini-4-hydrogen`, fixed 
 | **E2** | `hybrid` (Dense + BM25 RRF) + `SingleCallResearchRunner` | Lexical lift on acronyms, model names, equations | Implemented |
 | **E3** | `hybrid_rerank` + `SingleCallResearchRunner` | Cross-Encoder `Recall@5` and `MRR` lift | Implemented |
 | **E4** | `hybrid_rerank` + 4-Node LangGraph (`Writer → Verifier`) | Multi-agent planning & verification vs. E3 | Implemented |
-| **E5** | **E4** + Canonicalized Neo4j GraphRAG | Multi-hop cross-paper graph reasoning & latency cost | Planned (V3) |
+| **E5** | **E4** + Canonicalized Neo4j GraphRAG | Multi-hop cross-paper graph reasoning & latency cost | Dry-run verified (V3) |
 

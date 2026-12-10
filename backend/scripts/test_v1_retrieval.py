@@ -4,21 +4,30 @@ from __future__ import annotations
 
 import argparse
 import logging
-import statistics
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
 import sys
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 # Allow running directly via `python backend/scripts/test_v1_retrieval.py`.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from backend.app.api.main import IngestResponse, app
+from backend.app.config import get_settings
 from backend.app.rag.arxiv_client import ArxivClient
-from backend.app.rag.chunking import SectionAwareChunker
-from backend.app.rag.ingestion import DoclingPDFIngestor
 from backend.app.rag.retrieval import HybridRetriever
-from backend.app.schemas import DocumentChunk, RetrievalMode
+from backend.app.schemas import DocumentChunk, ParsedDocument, RetrievalMode
 
 DEFAULT_PAPER_IDS = [
     "1706.03762",  # Attention Is All You Need
@@ -39,7 +48,7 @@ def _validate_chunks(chunks: list[DocumentChunk], max_tokens: int) -> None:
         assert chunk.title, "Missing title"
         assert chunk.section, "Missing section"
         assert chunk.page_number >= 1, f"Invalid page_number: {chunk.page_number}"
-        assert chunk.arxiv_url.startswith("https://arxiv.org/"), f"Invalid arxiv_url: {chunk.arxiv_url}"
+        assert chunk.arxiv_url.startswith(("https://arxiv.org/", "local://papers/")), f"Invalid arxiv_url: {chunk.arxiv_url}"
         assert 1 <= chunk.token_count <= max_tokens, (
             f"Chunk {chunk.chunk_id} exceeded max_tokens={max_tokens}: {chunk.token_count}"
         )
@@ -49,101 +58,185 @@ def _validate_chunks(chunks: list[DocumentChunk], max_tokens: int) -> None:
         )
 
 
+def _verify_pdf_citation(pdf: Path, chunks: list[DocumentChunk]) -> DocumentChunk:
+    """Find an indexed passage that matches text on its cited first page."""
+    text = subprocess.check_output(
+        ["pdftotext", "-f", "1", "-l", "1", str(pdf), "-"], text=True
+    )
+    source = re.findall(r"[a-z0-9]+", text.lower())
+    excerpts = {tuple(source[i:i + 8]) for i in range(len(source) - 7)}
+    for chunk in chunks:
+        if chunk.page_number != 1:
+            continue
+        tokens = re.findall(r"[a-z0-9]+", chunk.text.lower())
+        if any(tuple(tokens[i:i + 8]) in excerpts for i in range(len(tokens) - 7)):
+            return chunk
+    raise AssertionError(f"No indexed first-page passage matched {pdf.name}")
+
+
+def _verify_ingestion(root: Path) -> None:
+    settings = get_settings()
+    papers = root / "papers"
+    fixtures = root / "fixtures"
+    cache = root / "arxiv.db"
+    if settings.cache_db_path.is_file():
+        with sqlite3.connect(settings.cache_db_path.resolve().as_uri() + "?mode=ro", uri=True) as source:
+            with sqlite3.connect(cache) as target:
+                source.backup(target)
+
+    fixture_client = ArxivClient(papers_dir=fixtures, cache_db_path=cache)
+    for paper_id in (*DEFAULT_PAPER_IDS, "2006.11239", "1505.04597"):
+        local_pdf = settings.papers_dir / f"{paper_id}.pdf"
+        if local_pdf.is_file():
+            shutil.copyfile(local_pdf, fixtures / local_pdf.name)
+        fixture_client.fetch_papers([paper_id])
+
+    native_upload = fixtures / "2006.11239.pdf"
+    scan_source = fixtures / "1505.04597.pdf"
+    scan_id = "1505.04597-scan"
+    scan = root / f"{scan_id}.pdf"
+    image_prefix = root / "scan-page"
+    subprocess.run(
+        ["pdftoppm", "-f", "1", "-l", "1", "-r", "160", "-singlefile", "-png",
+         str(scan_source), str(image_prefix)],
+        check=True,
+    )
+    with Image.open(image_prefix.with_suffix(".png")) as image:
+        image.convert("RGB").save(scan, resolution=160)
+    assert not subprocess.check_output(["pdftotext", str(scan), "-"], text=True).strip()
+
+    papers.mkdir()
+    sources = {paper_id: fixtures / f"{paper_id}.pdf" for paper_id in DEFAULT_PAPER_IDS}
+    for pdf in sources.values():
+        shutil.copyfile(pdf, papers / pdf.name)
+    sources.update({native_upload.stem: native_upload, scan_id: scan_source})
+    environment = {
+        "PAPERS_DIR": str(papers),
+        "PARSED_DIR": str(root / "parsed"),
+        "CACHE_DB_PATH": str(cache),
+        "QDRANT_PATH": str(root / "qdrant"),
+        "QDRANT_URL": "",
+        "QDRANT_COLLECTION": "v1_smoke",
+        "GEMINI_API_KEY": "",
+    }
+    with patch.dict(os.environ, environment):
+        get_settings.cache_clear()
+        try:
+            with TestClient(app) as client:
+                arxiv = client.post("/api/papers/ingest", json={"arxiv_ids": DEFAULT_PAPER_IDS})
+                with native_upload.open("rb") as native_file, scan.open("rb") as scan_file:
+                    uploads = client.post(
+                        "/api/papers/ingest",
+                        files=[
+                            ("files", (native_upload.name, native_file, "application/pdf")),
+                            ("files", (scan.name, scan_file, "application/pdf")),
+                        ],
+                    )
+
+                results = []
+                for response in (arxiv, uploads):
+                    assert response.status_code == 200, response.text
+                    results.extend(IngestResponse.model_validate(response.json()).papers)
+                assert sorted(result.paper_id for result in results) == sorted(sources)
+                retriever = app.state.retriever
+                points, next_page = retriever.client.scroll(
+                    collection_name=retriever.collection_name,
+                    limit=sum(result.chunks_indexed for result in results),
+                )
+                assert next_page is None
+                chunks = [DocumentChunk.model_validate(point.payload) for point in points]
+                _validate_chunks(chunks, max_tokens=get_settings().chunk_max_tokens)
+                for result in results:
+                    paper_chunks = [chunk for chunk in chunks if chunk.paper_id == result.paper_id]
+                    assert len(paper_chunks) == result.chunks_indexed
+                    assert all(
+                        chunk.page_number <= result.total_pages
+                        and all(page <= result.total_pages for page in chunk.page_numbers)
+                        for chunk in paper_chunks
+                    )
+                    citation = _verify_pdf_citation(sources[result.paper_id], paper_chunks)
+                    if result.paper_id == scan_id:
+                        assert result.used_ocr and not result.low_text_density
+                    print(
+                        f"{result.paper_id}: {result.total_pages} pages, {len(paper_chunks)} chunks, "
+                        f"OCR={result.used_ocr}, low_density={result.low_text_density}, "
+                        f"checked {citation.chunk_id}",
+                        flush=True,
+                    )
+
+                attention = ParsedDocument.model_validate_json(
+                    (get_settings().parsed_dir / "1706.03762.json").read_text()
+                )
+                assert any(re.search(r"\|\s*:?-{3}", page.markdown) for page in attention.pages), (
+                    "Expected a Markdown table in the Transformer paper"
+                )
+                assert any("$$Attention(Q, K, V" in page.markdown for page in attention.pages), (
+                    "Expected the scaled dot-product attention equation"
+                )
+                print("Checked parsed Transformer table and attention equation.", flush=True)
+                _verify_retrieval(retriever)
+        finally:
+            get_settings.cache_clear()
+
+
+def _verify_retrieval(retriever: HybridRetriever) -> None:
+    assert retriever.count_chunks() > 0, "Qdrant collection is empty."
+
+    print(f"\n=== [4/4] Querying: \"{DEFAULT_QUERY}\" ===")
+    mode_results = {}
+    for mode in (
+        RetrievalMode.VECTOR_ONLY,
+        RetrievalMode.HYBRID,
+        RetrievalMode.HYBRID_RERANK,
+    ):
+        t0 = time.perf_counter()
+        results = retriever.search(DEFAULT_QUERY, top_k=5, mode=mode, candidate_k=25)
+        elapsed_ms = (time.perf_counter() - t0) * 1000
+        assert len(results) == 5, f"Expected 5 results for {mode.value}, got {len(results)}"
+        mode_results[mode] = results
+        top = results[0]
+        print(
+            f"  [{mode.value:<13}] {elapsed_ms:6.1f} ms | top-1: "
+            f"{top.chunk.paper_id} p.{top.chunk.page_number} ({top.chunk.section}) "
+            f"score={top.score:.4f}"
+        )
+
+    reranked = mode_results[RetrievalMode.HYBRID_RERANK]
+    assert any(r.chunk.paper_id == "1706.03762" for r in reranked), (
+        "Expected Attention Is All You Need (1706.03762) in top-5 reranked results."
+    )
+
+    print("\n=== Top-5 Reranked Passages (hybrid_rerank) ===")
+    for res in reranked:
+        snippet = " ".join(res.chunk.text.split())
+        if len(snippet) > 360:
+            snippet = snippet[:357] + "..."
+        print(
+            f"\n#{res.rank} | reranker_score={res.rerank_score:.4f} "
+            f"(rrf={res.retrieval_score:.4f}) | tokens={res.chunk.token_count}"
+        )
+        print(f"   title      : {res.chunk.title}")
+        print(f"   section    : {res.chunk.section}")
+        print(f"   page_number: {res.chunk.page_number} (spanned: {res.chunk.page_numbers})")
+        print(f"   chunk_id   : {res.chunk.chunk_id}")
+        print(f"   arxiv_url  : {res.chunk.arxiv_url}")
+        print(f"   passage    : {snippet}")
+
+logging.getLogger(__name__).info("V1 retrieval verification passed cleanly.")
+
+
+
 def run_verification(skip_index: bool = False) -> None:
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
     )
-    logger = logging.getLogger("test_v1_retrieval")
-
-    arxiv_client = ArxivClient()
-    ingestor = DoclingPDFIngestor()
-    chunker = SectionAwareChunker()
-
-    print("\n=== [1/4] Fetching Transformer Papers via ArxivClient ===")
-    papers = arxiv_client.fetch_papers(DEFAULT_PAPER_IDS, download_pdfs=True)
-    for paper in papers:
-        print(f"  - {paper.paper_id} | {paper.title} -> {paper.pdf_path}")
-
-    all_chunks: list[DocumentChunk] = []
-    if not skip_index:
-        print("\n=== [2/4] Parsing PDFs with Docling & Section-Aware Chunking ===")
-        for paper in papers:
-            assert paper.pdf_path is not None
-            t0 = time.perf_counter()
-            parsed = ingestor.parse_pdf(paper.pdf_path, paper=paper)
-            parse_sec = time.perf_counter() - t0
-
-            paper_chunks = chunker.chunk_document(parsed, paper=paper)
-            _validate_chunks(paper_chunks, max_tokens=chunker.max_tokens)
-            all_chunks.extend(paper_chunks)
-
-            token_counts = [c.token_count for c in paper_chunks]
-            print(
-                f"  - {paper.paper_id}: {parsed.total_pages} pages, "
-                f"{parsed.avg_chars_per_page:.1f} chars/page, OCR={parsed.used_ocr}, "
-                f"low_density={parsed.low_text_density}, parse={parse_sec:.1f}s | "
-                f"chunks={len(paper_chunks)} "
-                f"(tokens min={min(token_counts)}, median={int(statistics.median(token_counts))}, "
-                f"max={max(token_counts)})"
-            )
-
-        _validate_chunks(all_chunks, max_tokens=chunker.max_tokens)
-        print(f"  Total validated chunks: {len(all_chunks)} (all <= {chunker.max_tokens} tokens)")
-
-    print("\n=== [3/4] Indexing & Verifying Qdrant Modes (E1 / E2 / E3) ===")
-    with HybridRetriever() as retriever:
-        if not skip_index:
-            t0 = time.perf_counter()
-            retriever.ensure_collection(recreate=True)
-            indexed_count = retriever.index_chunks(all_chunks)
-            print(f"  Indexed {indexed_count} chunks in {time.perf_counter() - t0:.2f}s")
-        else:
-            print(f"  Using existing index ({retriever.count_chunks()} chunks)")
-
-        assert retriever.count_chunks() > 0, "Qdrant collection is empty."
-
-        print(f"\n=== [4/4] Querying: \"{DEFAULT_QUERY}\" ===")
-        mode_results = {}
-        for mode in (
-            RetrievalMode.VECTOR_ONLY,
-            RetrievalMode.HYBRID,
-            RetrievalMode.HYBRID_RERANK,
-        ):
-            t0 = time.perf_counter()
-            results = retriever.search(DEFAULT_QUERY, top_k=5, mode=mode, candidate_k=25)
-            elapsed_ms = (time.perf_counter() - t0) * 1000
-            assert len(results) == 5, f"Expected 5 results for {mode.value}, got {len(results)}"
-            mode_results[mode] = results
-            top = results[0]
-            print(
-                f"  [{mode.value:<13}] {elapsed_ms:6.1f} ms | top-1: "
-                f"{top.chunk.paper_id} p.{top.chunk.page_number} ({top.chunk.section}) "
-                f"score={top.score:.4f}"
-            )
-
-        reranked = mode_results[RetrievalMode.HYBRID_RERANK]
-        assert any(r.chunk.paper_id == "1706.03762" for r in reranked), (
-            "Expected Attention Is All You Need (1706.03762) in top-5 reranked results."
-        )
-
-        print("\n=== Top-5 Reranked Passages (hybrid_rerank) ===")
-        for res in reranked:
-            snippet = " ".join(res.chunk.text.split())
-            if len(snippet) > 360:
-                snippet = snippet[:357] + "..."
-            print(
-                f"\n#{res.rank} | reranker_score={res.rerank_score:.4f} "
-                f"(rrf={res.retrieval_score:.4f}) | tokens={res.chunk.token_count}"
-            )
-            print(f"   title      : {res.chunk.title}")
-            print(f"   section    : {res.chunk.section}")
-            print(f"   page_number: {res.chunk.page_number} (spanned: {res.chunk.page_numbers})")
-            print(f"   chunk_id   : {res.chunk.chunk_id}")
-            print(f"   arxiv_url  : {res.chunk.arxiv_url}")
-            print(f"   passage    : {snippet}")
-
-    logger.info("V1 retrieval verification passed cleanly.")
+    if skip_index:
+        with HybridRetriever() as retriever:
+            _verify_retrieval(retriever)
+    else:
+        with TemporaryDirectory(prefix="researchpilot-v1-") as directory:
+            _verify_ingestion(Path(directory))
 
 
 def main() -> None:

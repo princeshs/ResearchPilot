@@ -39,6 +39,8 @@ class EvalQuestion(BaseModel):
     question_type: str = Field(default="multi_hop")
     cluster: str = Field(default="transformer")
     needs_chunk_verification: bool = Field(default=True)
+    source: str | None = None
+    source_sha256: str | None = None
 
 
 class VerifierPair(BaseModel):
@@ -87,6 +89,9 @@ class QuestionEvalRecord(BaseModel):
     citation_precision: float
     abstained: bool = False
     answer_preview: str = ""
+    answer_markdown: str = ""
+    expected_abstention: bool = False
+    question_type: str = "multi_hop"
 
 
 class ArmBenchmarkResult(BaseModel):
@@ -105,6 +110,9 @@ class ArmBenchmarkResult(BaseModel):
     answer_relevancy: BootstrapMetric
     citation_precision: BootstrapMetric
     median_latency_sec: float
+    latency_ci: BootstrapMetric | None = None
+    abstention_count: int = 0
+    correct_abstentions: int = 0
     per_question: list[QuestionEvalRecord] = Field(default_factory=list)
 
 
@@ -124,6 +132,7 @@ class VerifierBenchmarkResult(BaseModel):
     model: str
     num_pairs: int
     macro_f1: float
+    macro_f1_ci: BootstrapMetric | None = None
     accuracy: float
     per_class: list[VerifierClassMetrics] = Field(default_factory=list)
     labels_order: list[VerificationStatus] = Field(default_factory=list)
@@ -156,5 +165,10 @@ class BenchmarkReport(BaseModel):
     arms: dict[str, ArmBenchmarkResult] = Field(default_factory=dict)
     qasper_arms: dict[str, ArmBenchmarkResult] = Field(default_factory=dict)
     verifier_benchmark: VerifierBenchmarkResult | None = None
+    protocol_id: str = ""
+    writer_thinking_level: str = ""
+    evidence_budget: int = 5
+    dry_run: bool = False
+    paired_deltas: dict[str, BootstrapMetric] = Field(default_factory=dict)
     target_checks: list[TargetCheckResult] = Field(default_factory=list)
 

@@ -25,8 +25,9 @@ const SAMPLE_QUERIES = [
 interface AgentProgressTrackerProps {
   query: string;
   onQueryChange: (value: string) => void;
-  retrievalMode: RetrievalMode;
-  onRetrievalModeChange: (mode: RetrievalMode) => void;
+  retrievalMode: RetrievalMode | "graph_rag";
+  onRetrievalModeChange: (mode: RetrievalMode | "graph_rag") => void;
+  graphConfigured: boolean;
   isStreaming: boolean;
   onSubmitQuery: () => void;
   onCancelStream: () => void;
@@ -42,6 +43,7 @@ export function AgentProgressTracker({
   query,
   onQueryChange,
   retrievalMode,
+  graphConfigured,
   onRetrievalModeChange,
   isStreaming,
   onSubmitQuery,
@@ -124,12 +126,13 @@ export function AgentProgressTracker({
 
           <select
             value={retrievalMode}
-            onChange={(e) => onRetrievalModeChange(e.target.value as RetrievalMode)}
+            onChange={(e) => onRetrievalModeChange(e.target.value as RetrievalMode | "graph_rag")}
             disabled={isStreaming}
             aria-label="Retrieval mode"
             className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-slate-500 focus:outline-none disabled:bg-slate-100"
           >
             <option value="hybrid_rerank">Hybrid + Rerank (E3)</option>
+            {graphConfigured && <option value="graph_rag">GraphRAG (E5)</option>}
             <option value="hybrid">Hybrid RRF (E2)</option>
             <option value="vector_only">Vector Only (E1)</option>
           </select>

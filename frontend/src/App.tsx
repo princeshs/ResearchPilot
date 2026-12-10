@@ -21,7 +21,10 @@ export function App() {
   const [query, setQuery] = useState(
     "Compare the architecture and training objectives of BERT and T5.",
   );
-  const [retrievalMode, setRetrievalMode] = useState<RetrievalMode>("hybrid_rerank");
+  const [retrievalMode, setRetrievalMode] = useState<RetrievalMode | "graph_rag">("hybrid_rerank");
+  const activeMode = retrievalMode === "graph_rag" && !health?.graph_configured
+    ? "hybrid_rerank"
+    : retrievalMode;
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [activeNode, setActiveNode] = useState<NodeName | null>(null);
@@ -89,7 +92,8 @@ export function App() {
       await streamResearch(
         {
           query: query.trim(),
-          retrieval_mode: retrievalMode,
+          retrieval_mode: activeMode === "graph_rag" ? "hybrid_rerank" : activeMode,
+          use_graph: activeMode === "graph_rag",
           top_k_per_query: 5,
           max_iterations: MAX_ITERATIONS,
         },
@@ -142,11 +146,11 @@ export function App() {
       setIsStreaming(false);
       setActiveNode(null);
     }
-  }, [query, retrievalMode]);
+  }, [query, activeMode]);
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="research-controls border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div>
             <h1 className="text-lg font-bold tracking-tight text-slate-900">ResearchPilot</h1>
@@ -164,29 +168,32 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">
-        <PaperIngestionBar
-          health={health}
-          healthError={healthError}
-          onRefreshHealth={refreshHealth}
-          onIngested={handleIngested}
-        />
+        <div className="research-controls space-y-5">
+          <PaperIngestionBar
+            health={health}
+            healthError={healthError}
+            onRefreshHealth={refreshHealth}
+            onIngested={handleIngested}
+          />
 
-        <AgentProgressTracker
-          query={query}
-          onQueryChange={setQuery}
-          retrievalMode={retrievalMode}
-          onRetrievalModeChange={setRetrievalMode}
-          isStreaming={isStreaming}
-          onSubmitQuery={() => void handleSubmitQuery()}
-          onCancelStream={handleCancelStream}
-          activeNode={activeNode}
-          completedNodes={completedNodes}
-          iterationCount={iterationCount}
-          maxIterations={MAX_ITERATIONS}
-          lastEvents={lastEvents}
-          streamError={streamError}
-        />
+          <AgentProgressTracker
+            query={query}
+            onQueryChange={setQuery}
+            retrievalMode={activeMode}
+            graphConfigured={health?.graph_configured ?? false}
+            onRetrievalModeChange={setRetrievalMode}
+            isStreaming={isStreaming}
+            onSubmitQuery={() => void handleSubmitQuery()}
+            onCancelStream={handleCancelStream}
+            activeNode={activeNode}
+            completedNodes={completedNodes}
+            iterationCount={iterationCount}
+            maxIterations={MAX_ITERATIONS}
+            lastEvents={lastEvents}
+            streamError={streamError}
+          />
 
+        </div>
         <VerifiedReportView report={finalReport} isStreaming={isStreaming} />
       </main>
     </div>

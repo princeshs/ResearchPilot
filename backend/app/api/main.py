@@ -28,6 +28,7 @@ from backend.app.rag.arxiv_client import ArxivClient
 from backend.app.rag.chunking import SectionAwareChunker
 from backend.app.rag.ingestion import DoclingPDFIngestor
 from backend.app.rag.retrieval import HybridRetriever
+from backend.app.rag.scientific_graph import ScientificGraph
 from backend.app.schemas import PaperMetadata, RetrievalMode
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,7 @@ class ResearchStreamRequest(BaseModel):
     retrieval_mode: RetrievalMode = Field(default=RetrievalMode.HYBRID_RERANK)
     top_k_per_query: int = Field(default=5, ge=1, le=20)
     max_iterations: int = Field(default=2, ge=1, le=5)
+    use_graph: bool = False
 
 
 class IngestPaperSummary(BaseModel):
@@ -80,10 +82,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         arxiv_client=app.state.arxiv_client,
         ingestor=app.state.ingestor,
         chunker=app.state.chunker,
+        allow_arxiv_ingestion=settings.allow_arxiv_ingestion,
     )
+    app.state.scientific_graph = None
+    app.state.graph_rag = None
     try:
+        if settings.neo4j_uri and settings.neo4j_password:
+            app.state.scientific_graph = ScientificGraph(
+                settings.neo4j_uri, settings.neo4j_user, settings.neo4j_password, settings.neo4j_database,
+            )
+            app.state.graph_rag = build_research_graph(
+                retriever=retriever, llm_client=app.state.llm_client,
+                arxiv_client=app.state.arxiv_client, ingestor=app.state.ingestor, chunker=app.state.chunker,
+                allow_arxiv_ingestion=settings.allow_arxiv_ingestion,
+                graph_candidates=app.state.scientific_graph.candidate_chunk_ids,
+            )
         yield
     finally:
+        if app.state.scientific_graph is not None:
+            app.state.scientific_graph.driver.close()
         retriever.close()
 
 
@@ -157,6 +174,7 @@ async def health_check(request: Request) -> dict[str, Any]:
         "collection": retriever.collection_name,
         "indexed_chunks": retriever.count_chunks(),
         "gemini_configured": llm_client.is_configured,
+        "graph_configured": request.app.state.graph_rag is not None,
         "models": {
             "planner_verifier": settings.planner_verifier_model,
             "writer": settings.writer_model,
@@ -182,6 +200,12 @@ async def research_stream(body: ResearchStreamRequest, request: Request) -> Stre
         )
 
     graph = request.app.state.graph
+    if body.use_graph:
+        if body.retrieval_mode != RetrievalMode.HYBRID_RERANK:
+            raise HTTPException(status_code=422, detail="GraphRAG requires hybrid reranking.")
+        graph = request.app.state.graph_rag
+        if graph is None:
+            raise HTTPException(status_code=503, detail="Configure Neo4j to enable GraphRAG.")
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
 

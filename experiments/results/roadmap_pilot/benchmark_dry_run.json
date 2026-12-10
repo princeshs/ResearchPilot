@@ -1,0 +1,1101 @@
+{
+  "dataset_path": "data/eval/test_questions.json",
+  "qdrant_collection": "researchpilot_chunks",
+  "writer_model": "gemini-4-hydrogen (dry-run)",
+  "judge_model": "heuristic-dry-run",
+  "bootstrap_resamples": 1000,
+  "arms": {
+    "E1": {
+      "arm_name": "E1",
+      "retrieval_mode": "vector_only",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.3,
+        "ci_low": 0.2,
+        "ci_high": 0.4
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.6814,
+        "ci_low": 0.6522,
+        "ci_high": 0.7105
+      },
+      "answer_relevancy": {
+        "mean": 0.1965,
+        "ci_low": 0.1786,
+        "ci_high": 0.2143
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.142,
+      "latency_ci": {
+        "mean": 0.142,
+        "ci_low": 0.016,
+        "ci_high": 0.268
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "2205.14135::p1::c0002",
+            "1706.03762::p4::c0010",
+            "1706.03762::p10::c0038",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "2205.14135",
+            "1706.03762",
+            "1706.03762",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.268,
+          "faithfulness": 0.7105,
+          "answer_relevancy": 0.1786,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376",
+          "answer_markdown": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.03762::p5::c0012 | Attention Is All You Need, p.5], [2205.14135::p1::c0002 | FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness, p.1]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p14::c0060",
+            "1910.10683::p22::c0065",
+            "1907.11692::p1::c0001",
+            "1907.11692::p10::c0049",
+            "1910.10683::p21::c0064"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1910.10683",
+            "1907.11692",
+            "1907.11692",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 0.016,
+          "faithfulness": 0.6522,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## A.4 Comparison of BERT, ELMo ,and OpenAI GPT Here we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons between the model architectures are shown visually [1810.0",
+          "answer_markdown": "## A.4 Comparison of BERT, ELMo ,and OpenAI GPT Here we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons between the model architectures are shown visually [1810.04805::p14::c0060 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, p.14], [1910.10683::p22::c0065 | Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer, p.22]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    },
+    "E2": {
+      "arm_name": "E2",
+      "retrieval_mode": "hybrid",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.3,
+        "ci_low": 0.2,
+        "ci_high": 0.4
+      },
+      "mrr": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.6762,
+        "ci_low": 0.6579,
+        "ci_high": 0.6944
+      },
+      "answer_relevancy": {
+        "mean": 0.1965,
+        "ci_low": 0.1786,
+        "ci_high": 0.2143
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.297,
+      "latency_ci": {
+        "mean": 0.297,
+        "ci_low": 0.264,
+        "ci_high": 0.33
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "applsci-14-04316::p2::c0007",
+            "1706.03762::p4::c0010",
+            "2205.14135::p1::c0002",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "applsci-14-04316",
+            "1706.03762",
+            "2205.14135",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.33,
+          "faithfulness": 0.6944,
+          "answer_relevancy": 0.1786,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376",
+          "answer_markdown": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.03762::p5::c0012 | Attention Is All You Need, p.5], [applsci-14-04316::p2::c0007 | A Historical Survey of Advances in Transformer Architectures, p.2]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "2205.11487::p21::c0061",
+            "1810.04805::p14::c0060",
+            "1910.10683::p22::c0065",
+            "1910.10683::p24::c0074",
+            "1907.11692::p1::c0001"
+          ],
+          "retrieved_paper_ids": [
+            "2205.11487",
+            "1810.04805",
+            "1910.10683",
+            "1910.10683",
+            "1907.11692"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 0.5,
+          "latency_sec": 0.264,
+          "faithfulness": 0.6579,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## D.1 Pre-trained Text Encoders We explore several families of pre-trained text encoders: BERT [15], T5 [52], and CLIP [49]. There are several key differences between these encoders. BERT is trained on a smaller text-only [2205.11487::p21:",
+          "answer_markdown": "## D.1 Pre-trained Text Encoders We explore several families of pre-trained text encoders: BERT [15], T5 [52], and CLIP [49]. There are several key differences between these encoders. BERT is trained on a smaller text-only [2205.11487::p21::c0061 | Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding, p.21], [1810.04805::p14::c0060 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, p.14]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    },
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.3,
+        "ci_low": 0.2,
+        "ci_high": 0.4
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.649,
+        "ci_low": 0.5758,
+        "ci_high": 0.7222
+      },
+      "answer_relevancy": {
+        "mean": 0.1965,
+        "ci_low": 0.1786,
+        "ci_high": 0.2143
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 3.252,
+      "latency_ci": {
+        "mean": 3.2515,
+        "ci_low": 3.08,
+        "ci_high": 3.423
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "applsci-14-04316::p2::c0007",
+            "1706.03762::p4::c0010",
+            "2010.11929::p2::c0005",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "applsci-14-04316",
+            "1706.03762",
+            "2010.11929",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 3.423,
+          "faithfulness": 0.7222,
+          "answer_relevancy": 0.1786,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.0376",
+          "answer_markdown": "## 3.2.3 Applications of Attention in our Model The Transformer uses multi-head attention in three different ways: - In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and [1706.03762::p5::c0012 | Attention Is All You Need, p.5], [applsci-14-04316::p2::c0007 | A Historical Survey of Advances in Transformer Architectures, p.2]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p22::c0065",
+            "2205.11487::p21::c0061",
+            "1810.04805::p8::c0033",
+            "2003.10555::p8::c0035",
+            "1910.10683::p24::c0074"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "2205.11487",
+            "1810.04805",
+            "2003.10555",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 3.08,
+          "faithfulness": 0.5758,
+          "answer_relevancy": 0.2143,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "69.85 | 26.78 | 40.03 | 27.41 | | Deshuffling | 73.17 | 18.59 | 67.61 | 58.47 | 26.11 | 39.30 | 25.62 | Table 5: Comparison of variants of the BERT-style pre-training objective. [1910.10683::p22::c0065 | Exploring the Limits of Transfer Lea",
+          "answer_markdown": "69.85 | 26.78 | 40.03 | 27.41 | | Deshuffling | 73.17 | 18.59 | 67.61 | 58.47 | 26.11 | 39.30 | 25.62 | Table 5: Comparison of variants of the BERT-style pre-training objective. [1910.10683::p22::c0065 | Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer, p.22], [2205.11487::p21::c0061 | Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding, p.21]",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    },
+    "E4": {
+      "arm_name": "E4",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "langgraph_4node",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.3,
+        "ci_low": 0.2,
+        "ci_high": 0.4
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.0278,
+        "ci_low": 0.0,
+        "ci_high": 0.0556
+      },
+      "answer_relevancy": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "citation_precision": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "median_latency_sec": 3.135,
+      "latency_ci": {
+        "mean": 3.1345,
+        "ci_low": 3.002,
+        "ci_high": 3.267
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "applsci-14-04316::p2::c0007",
+            "1706.03762::p4::c0010",
+            "2010.11929::p2::c0005",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "applsci-14-04316",
+            "1706.03762",
+            "2010.11929",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 3.267,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p22::c0065",
+            "2205.11487::p21::c0061",
+            "1810.04805::p8::c0033",
+            "2003.10555::p8::c0035",
+            "1910.10683::p24::c0074"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "2205.11487",
+            "1810.04805",
+            "2003.10555",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 3.002,
+          "faithfulness": 0.0556,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    },
+    "E5": {
+      "arm_name": "E5",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "langgraph_4node",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 0.75,
+        "ci_low": 0.5,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.3,
+        "ci_low": 0.2,
+        "ci_high": 0.4
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.0278,
+        "ci_low": 0.0,
+        "ci_high": 0.0556
+      },
+      "answer_relevancy": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "citation_precision": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "median_latency_sec": 4.583,
+      "latency_ci": {
+        "mean": 4.583,
+        "ci_low": 4.439,
+        "ci_high": 4.727
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "TEST-01",
+          "question": "How does scaled dot-product attention work in the Transformer, and why does BERT omit the decoder cross-attention?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1706.03762::p5::c0012",
+            "applsci-14-04316::p2::c0007",
+            "1706.03762::p4::c0010",
+            "2010.11929::p2::c0005",
+            "1706.03762::p1::c0003"
+          ],
+          "retrieved_paper_ids": [
+            "1706.03762",
+            "applsci-14-04316",
+            "1706.03762",
+            "2010.11929",
+            "1706.03762"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 4.439,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        },
+        {
+          "question_id": "TEST-02",
+          "question": "Compare the pre-training objectives of BERT and T5.",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1910.10683::p22::c0065",
+            "2205.11487::p21::c0061",
+            "1810.04805::p8::c0033",
+            "2003.10555::p8::c0035",
+            "1910.10683::p24::c0074"
+          ],
+          "retrieved_paper_ids": [
+            "1910.10683",
+            "2205.11487",
+            "1810.04805",
+            "2003.10555",
+            "1910.10683"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.4,
+          "mrr": 1.0,
+          "latency_sec": 4.727,
+          "faithfulness": 0.0556,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    }
+  },
+  "qasper_arms": {
+    "E1": {
+      "arm_name": "E1",
+      "retrieval_mode": "vector_only",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.2,
+        "ci_low": 0.2,
+        "ci_high": 0.2
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.8598,
+        "ci_low": 0.8485,
+        "ci_high": 0.871
+      },
+      "answer_relevancy": {
+        "mean": 0.2019,
+        "ci_low": 0.1538,
+        "ci_high": 0.25
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.114,
+      "latency_ci": {
+        "mean": 0.1135,
+        "ci_low": 0.009,
+        "ci_high": 0.218
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "397a1e851aab41c455c2b284f5e4947500d797f0",
+          "question": "How big is the ANTISCAM dataset? ",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0017",
+            "1911.10742::p5::c0025",
+            "1911.10742::p9::c0043",
+            "1911.10742::p6::c0030",
+            "1911.10742::p3::c0016"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.218,
+          "faithfulness": 0.8485,
+          "answer_relevancy": 0.25,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collec",
+          "answer_markdown": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collect [1911.10742::p3::c0017 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p5::c0025 | End-to-End Trainable Non-Collaborative Dialog System, p.5]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        },
+        {
+          "question_id": "cc8b4ed3985f9bfbe1b5d7761b31d9bd6a965444",
+          "question": "How is intent annotated?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0013",
+            "1911.10742::p3::c0012",
+            "1911.10742::p3::c0014",
+            "1911.10742::p2::c0007",
+            "1911.10742::p2::c0008"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.009,
+          "faithfulness": 0.871,
+          "answer_relevancy": 0.1538,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## Non-Collaborative Task Annotation Scheme To decouple syntactic and semantic information in utterances and provide detailed supervision, we design a hierarchical intent annotation scheme for non-collaborative tasks. We first separate on-t",
+          "answer_markdown": "## Non-Collaborative Task Annotation Scheme To decouple syntactic and semantic information in utterances and provide detailed supervision, we design a hierarchical intent annotation scheme for non-collaborative tasks. We first separate on-task and off-task intents. As [1911.10742::p3::c0013 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p3::c0012 | End-to-End Trainable Non-Collaborative Dialog System, p.3]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        }
+      ]
+    },
+    "E2": {
+      "arm_name": "E2",
+      "retrieval_mode": "hybrid",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.2,
+        "ci_low": 0.2,
+        "ci_high": 0.2
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.8446,
+        "ci_low": 0.8182,
+        "ci_high": 0.871
+      },
+      "answer_relevancy": {
+        "mean": 0.2019,
+        "ci_low": 0.1538,
+        "ci_high": 0.25
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 0.104,
+      "latency_ci": {
+        "mean": 0.104,
+        "ci_low": 0.013,
+        "ci_high": 0.195
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "397a1e851aab41c455c2b284f5e4947500d797f0",
+          "question": "How big is the ANTISCAM dataset? ",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0017",
+            "1911.10742::p2::c0006",
+            "1911.10742::p2::c0005",
+            "1911.10742::p3::c0016",
+            "1911.10742::p5::c0025"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.195,
+          "faithfulness": 0.8182,
+          "answer_relevancy": 0.25,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collec",
+          "answer_markdown": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collect [1911.10742::p3::c0017 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p2::c0006 | End-to-End Trainable Non-Collaborative Dialog System, p.2]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        },
+        {
+          "question_id": "cc8b4ed3985f9bfbe1b5d7761b31d9bd6a965444",
+          "question": "How is intent annotated?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0013",
+            "1911.10742::p3::c0014",
+            "1911.10742::p3::c0012",
+            "1911.10742::p2::c0007",
+            "1911.10742::p2::c0008"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 0.013,
+          "faithfulness": 0.871,
+          "answer_relevancy": 0.1538,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## Non-Collaborative Task Annotation Scheme To decouple syntactic and semantic information in utterances and provide detailed supervision, we design a hierarchical intent annotation scheme for non-collaborative tasks. We first separate on-t",
+          "answer_markdown": "## Non-Collaborative Task Annotation Scheme To decouple syntactic and semantic information in utterances and provide detailed supervision, we design a hierarchical intent annotation scheme for non-collaborative tasks. We first separate on-task and off-task intents. As [1911.10742::p3::c0013 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p3::c0014 | End-to-End Trainable Non-Collaborative Dialog System, p.3]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        }
+      ]
+    },
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.2,
+        "ci_low": 0.2,
+        "ci_high": 0.2
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.8519,
+        "ci_low": 0.8182,
+        "ci_high": 0.8857
+      },
+      "answer_relevancy": {
+        "mean": 0.2404,
+        "ci_low": 0.2308,
+        "ci_high": 0.25
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "median_latency_sec": 2.981,
+      "latency_ci": {
+        "mean": 2.9805,
+        "ci_low": 2.874,
+        "ci_high": 3.087
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "397a1e851aab41c455c2b284f5e4947500d797f0",
+          "question": "How big is the ANTISCAM dataset? ",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0017",
+            "1911.10742::p9::c0043",
+            "1911.10742::p6::c0029",
+            "1911.10742::p3::c0016",
+            "1911.10742::p5::c0025"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 2.874,
+          "faithfulness": 0.8182,
+          "answer_relevancy": 0.25,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collec",
+          "answer_markdown": "## ANTISCAM Dataset To enrich available non-collaborative task datasets, we created a corpus of human-human anti-scam dialogs in order to learn human elicitation strategies. We chose a popular Amazon customer service scam scenario to collect [1911.10742::p3::c0017 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p9::c0043 | End-to-End Trainable Non-Collaborative Dialog System, p.9]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        },
+        {
+          "question_id": "cc8b4ed3985f9bfbe1b5d7761b31d9bd6a965444",
+          "question": "How is intent annotated?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0014",
+            "1911.10742::p3::c0012",
+            "1911.10742::p3::c0013",
+            "1911.10742::p2::c0008",
+            "1911.10742::p7::c0032"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 3.087,
+          "faithfulness": 0.8857,
+          "answer_relevancy": 0.2308,
+          "citation_precision": 1.0,
+          "abstained": false,
+          "answer_preview": "on designing the on-task categories and semantic slots which are the same as traditional task-oriented dialog systems. Consequently, we don't have to worry about the off-task annotation design since the offtask category is universal. In [19",
+          "answer_markdown": "on designing the on-task categories and semantic slots which are the same as traditional task-oriented dialog systems. Consequently, we don't have to worry about the off-task annotation design since the offtask category is universal. In [1911.10742::p3::c0014 | End-to-End Trainable Non-Collaborative Dialog System, p.3], [1911.10742::p3::c0012 | End-to-End Trainable Non-Collaborative Dialog System, p.3]",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        }
+      ]
+    },
+    "E4": {
+      "arm_name": "E4",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "langgraph_4node",
+      "writer_model": "gemini-4-hydrogen (dry-run)",
+      "judge_model": "heuristic-dry-run",
+      "num_questions": 2,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "precision_at_5": {
+        "mean": 0.2,
+        "ci_low": 0.2,
+        "ci_high": 0.2
+      },
+      "mrr": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.0556,
+        "ci_low": 0.0,
+        "ci_high": 0.1111
+      },
+      "answer_relevancy": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "citation_precision": {
+        "mean": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "median_latency_sec": 2.802,
+      "latency_ci": {
+        "mean": 2.802,
+        "ci_low": 2.705,
+        "ci_high": 2.899
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "397a1e851aab41c455c2b284f5e4947500d797f0",
+          "question": "How big is the ANTISCAM dataset? ",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0017",
+            "1911.10742::p9::c0043",
+            "1911.10742::p6::c0029",
+            "1911.10742::p3::c0016",
+            "1911.10742::p5::c0025"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 2.899,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        },
+        {
+          "question_id": "cc8b4ed3985f9bfbe1b5d7761b31d9bd6a965444",
+          "question": "How is intent annotated?",
+          "gold_granularity": "paper_id",
+          "retrieved_chunk_ids": [
+            "1911.10742::p3::c0014",
+            "1911.10742::p3::c0012",
+            "1911.10742::p3::c0013",
+            "1911.10742::p2::c0008",
+            "1911.10742::p7::c0032"
+          ],
+          "retrieved_paper_ids": [
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742",
+            "1911.10742"
+          ],
+          "recall_at_5": 1.0,
+          "precision_at_5": 0.2,
+          "mrr": 1.0,
+          "latency_sec": 2.705,
+          "faithfulness": 0.1111,
+          "answer_relevancy": 0.0,
+          "citation_precision": 0.0,
+          "abstained": false,
+          "answer_preview": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounde",
+          "answer_markdown": "Synthesized comparison grounded on retrieved scientific passages [dry-run].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `None` | Synthesized comparison grounded on retrieved scientific passages. |",
+          "expected_abstention": false,
+          "question_type": "single_paper"
+        }
+      ]
+    }
+  },
+  "verifier_benchmark": {
+    "model": "heuristic-dry-run",
+    "num_pairs": 8,
+    "macro_f1": 0.25,
+    "macro_f1_ci": {
+      "mean": 0.25,
+      "ci_low": 0.0,
+      "ci_high": 0.4167
+    },
+    "accuracy": 0.25,
+    "per_class": [
+      {
+        "label": "Supported",
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "support": 2
+      },
+      {
+        "label": "Partially Supported",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      {
+        "label": "Unsupported",
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "support": 2
+      },
+      {
+        "label": "Contradicted",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2
+      }
+    ],
+    "labels_order": [
+      "Supported",
+      "Partially Supported",
+      "Unsupported",
+      "Contradicted"
+    ],
+    "confusion_matrix": [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0
+      ]
+    ]
+  },
+  "protocol_id": "6872eee405fedb527d498993925d76cf795e5c0d14e4fb184aed7f50a0ad3362",
+  "writer_thinking_level": "MEDIUM",
+  "evidence_budget": 5,
+  "dry_run": true,
+  "paired_deltas": {
+    "E3-E1 recall_at_5": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    "E4-E3 faithfulness": {
+      "mean": -0.6212,
+      "ci_low": -0.7222,
+      "ci_high": -0.5202
+    },
+    "E4-E3 citation_precision": {
+      "mean": -1.0,
+      "ci_low": -1.0,
+      "ci_high": -1.0
+    },
+    "E5-E4 recall_at_5": {
+      "mean": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    }
+  },
+  "target_checks": []
+}

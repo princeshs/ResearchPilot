@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -427,6 +428,64 @@ def _build_verifier_pairs() -> list[VerifierPair]:
     return pairs
 
 
+def _add_verifier_drafts(retriever: HybridRetriever, verifier_candidates: list[dict]) -> None:
+    # The starter file repeats twenty seeds. Add distinct review drafts using
+    # different indexed passages. The reviewer confirms or replaces each claim.
+    drafts = {label: 0 for label in VerificationStatus}
+    papers_used = set()
+    offset = None
+    while any(count < 20 for count in drafts.values()):
+        points, offset = retriever.client.scroll(
+            retriever.collection_name, limit=256, offset=offset,
+        )
+        for point in points:
+            payload = point.payload or {}
+            paper_id = payload.get("paper_id")
+            if not paper_id or paper_id in papers_used:
+                continue
+            for sentence in re.split(r"(?<=[.!?])\s+", " ".join(payload.get("text", "").split())):
+                if not 75 <= len(sentence) <= 240 or any(mark in sentence for mark in ("|", "#", "$")):
+                    continue
+                match = re.search(r"\b\d+(?:\.\d+)?\s*(?:%|epochs\b|layers\b|heads\b|steps\b)", sentence)
+                if not match or not sentence[0].isalpha():
+                    continue
+                number = re.search(r"\d+(?:\.\d+)?", match.group())
+                assert number is not None
+                start = match.start() + number.start()
+                end = match.start() + number.end()
+                disagrees = sentence[:start] + f"{float(number.group()) * 2 + 1:g}" + sentence[end:]
+                claims = {
+                    VerificationStatus.SUPPORTED: sentence,
+                    VerificationStatus.PARTIALLY_SUPPORTED: sentence + " The run was replicated on different hardware.",
+                    VerificationStatus.UNSUPPORTED: "The study reports the energy consumption of the run in kilowatt-hours.",
+                    VerificationStatus.CONTRADICTED: disagrees,
+                }
+                for label, claim in claims.items():
+                    if drafts[label] >= 20:
+                        continue
+                    drafts[label] += 1
+                    verifier_candidates.append({
+                        "pair_id": f"VC-{len(verifier_candidates) + 1:03d}",
+                        "paper_id": paper_id,
+                        "suggested_claim": claim,
+                        "proposed_label": label.value,
+                        "candidates": [{
+                            "chunk_id": payload["chunk_id"],
+                            "paper_id": paper_id,
+                            "page_number": payload["page_number"],
+                            "source_url": payload["arxiv_url"],
+                            "passage": payload["text"],
+                        }],
+                        "needs_human_review": True,
+                    })
+                papers_used.add(paper_id)
+                break
+            if all(count >= 20 for count in drafts.values()):
+                break
+        if offset is None:
+            break
+
+
 def populate_candidates(
     eval_dir: Path,
     qdrant_path: Path | None = None,
@@ -452,14 +511,18 @@ def populate_candidates(
             updated_questions: list[EvalQuestion] = []
 
             for q in questions:
-                hits = retriever.search(
-                    query=q.question,
-                    top_k=top_k,
-                    mode=RetrievalMode.HYBRID_RERANK,
-                    candidate_k=25,
-                    paper_ids=q.gold_paper_ids or None,
-                    enforce_threshold=False,
-                )
+                hits = [
+                    hit
+                    for paper_id in q.gold_paper_ids
+                    for hit in retriever.search(
+                        query=f"{q.question} {q.gold_answer}",
+                        top_k=top_k,
+                        mode=RetrievalMode.HYBRID_RERANK,
+                        candidate_k=max(25, top_k),
+                        paper_ids=[paper_id],
+                        enforce_threshold=False,
+                    )
+                ]
                 cand_list = [
                     {
                         "rank": h.rank,
@@ -468,7 +531,9 @@ def populate_candidates(
                         "section": h.chunk.section,
                         "page_number": h.chunk.page_number,
                         "rerank_score": round(h.score, 4),
-                        "text_preview": h.chunk.text[:260],
+                        "page_numbers": h.chunk.page_numbers,
+                        "source_url": h.chunk.arxiv_url,
+                        "text": h.chunk.text,
                     }
                     for h in hits
                 ]
@@ -481,7 +546,10 @@ def populate_candidates(
                     }
                 )
                 if auto_fill_gold_chunks and not q.gold_chunk_ids and hits:
-                    q = q.model_copy(update={"gold_chunk_ids": [h.chunk.chunk_id for h in hits[:3]]})
+                    draft_ids = [
+                        hit.chunk.chunk_id for hit in hits if hit.rank <= 3
+                    ]
+                    q = q.model_copy(update={"gold_chunk_ids": draft_ids, "needs_chunk_verification": True})
                 updated_questions.append(q)
 
             candidates_out[filename] = file_candidates
@@ -491,28 +559,48 @@ def populate_candidates(
                     encoding="utf-8",
                 )
 
-        # Export ~100 candidate claim-passage pairs from indexed Qdrant chunks for manual labeling.
-        points, _ = retriever.client.scroll(
-            collection_name=retriever.collection_name,
-            limit=120,
-            with_payload=True,
-        )
+        # Resolve the existing starter claims to passages for human review.
+        # Each distinct seed is retrieved once even if it appears in several starter rows.
         verifier_candidates = []
-        for idx, pt in enumerate(points[:100], start=1):
-            payload = pt.payload or {}
-            text = str(payload.get("text", "")).strip()
-            first_sent = text.split(". ")[0].strip()
-            verifier_candidates.append(
-                {
-                    "pair_id": f"VC-{idx:03d}",
-                    "paper_id": payload.get("paper_id", ""),
-                    "chunk_id": payload.get("chunk_id", ""),
-                    "suggested_claim": first_sent[:220],
-                    "passage": text,
-                    "gold_label": "Supported",
-                    "needs_human_review": True,
-                }
-            )
+        evidence_by_seed = {}
+        pairs_path = eval_dir / "verifier_pairs.json"
+        if pairs_path.is_file():
+            for raw in json.loads(pairs_path.read_text(encoding="utf-8")):
+                pair = VerifierPair.model_validate(raw)
+                claim = pair.claim.split(" [audit-batch-", 1)[0]
+                key = (pair.paper_id, claim, pair.passage)
+                if key in evidence_by_seed:
+                    continue
+                hits = retriever.search(
+                    query=pair.passage,
+                    top_k=3,
+                    mode=RetrievalMode.HYBRID_RERANK,
+                    candidate_k=25,
+                    paper_ids=[pair.paper_id] if pair.paper_id else None,
+                    enforce_threshold=False,
+                )
+                evidence_by_seed[key] = [
+                    {
+                        "chunk_id": h.chunk.chunk_id,
+                        "paper_id": h.chunk.paper_id,
+                        "page_number": h.chunk.page_number,
+                        "source_url": h.chunk.arxiv_url,
+                        "passage": h.chunk.text,
+                    }
+                    for h in hits
+                ]
+                verifier_candidates.append(
+                    {
+                        "pair_id": pair.pair_id,
+                        "paper_id": pair.paper_id,
+                        "suggested_claim": claim,
+                        "proposed_label": pair.gold_label.value,
+                        "candidates": evidence_by_seed[key],
+                        "needs_human_review": True,
+                    }
+                )
+
+        _add_verifier_drafts(retriever, verifier_candidates)
 
     (eval_dir / "question_candidates.json").write_text(
         json.dumps(candidates_out, indent=2),
@@ -576,7 +664,7 @@ def main() -> None:
     parser.add_argument(
         "--populate-candidates",
         action="store_true",
-        help="Retrieve candidate chunks & sample 100 claim-passage pairs from Qdrant.",
+        help="Retrieve per-paper evidence and resolve distinct verifier seeds to Qdrant passages.",
     )
     parser.add_argument(
         "--auto-fill-chunks",

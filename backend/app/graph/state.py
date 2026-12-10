@@ -21,6 +21,7 @@ class ResearchState(TypedDict, total=False):
     query: str
     retrieval_mode: str
     top_k_per_query: int
+    paper_scope: list[str]
     max_iterations: int
     iteration_count: int
     subtasks: list[SubtaskQuery]
@@ -41,12 +42,14 @@ def create_initial_state(
     retrieval_mode: RetrievalMode | str = RetrievalMode.HYBRID_RERANK,
     top_k_per_query: int = 5,
     max_iterations: int = 2,
+    paper_scope: list[str] | None = None,
 ) -> ResearchState:
     """Create a cleanly initialized `ResearchState` for a user research query."""
     return ResearchState(
         query=query,
         retrieval_mode=RetrievalMode(retrieval_mode).value,
         top_k_per_query=top_k_per_query,
+        paper_scope=paper_scope or [],
         max_iterations=max_iterations,
         iteration_count=0,
         subtasks=[],

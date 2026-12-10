@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from backend.app.graph.state import ResearchState
 from backend.app.rag.arxiv_client import ArxivClient
@@ -21,6 +21,7 @@ def make_researcher_node(
     ingestor: DoclingPDFIngestor | None = None,
     chunker: SectionAwareChunker | None = None,
     max_context_chunks: int = 24,
+    graph_candidates: Callable[[str, Sequence[str]], list[str]] | None = None,
 ) -> Callable[[ResearchState], dict]:
     """Create the LangGraph Researcher node backed by `HybridRetriever` and `ArxivClient`."""
 
@@ -62,6 +63,8 @@ def make_researcher_node(
                     top_k=top_k,
                     mode=retrieval_mode,
                     candidate_k=max(25, top_k * 4),
+                    paper_ids=state.get("paper_scope") or None,
+                    graph_candidates=graph_candidates,
                 )
                 for hit in hits:
                     existing = merged_by_chunk.get(hit.chunk.chunk_id)

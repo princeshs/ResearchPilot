@@ -7,36 +7,50 @@
       "1706.03762",
       "1810.04805"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "1706.03762::p3::c0007",
+      "1810.04805::p3::c0010"
+    ],
     "question_type": "multi_hop",
     "cluster": "transformer",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-02",
     "question": "Compare the tokenization and input representation used in BERT versus T5.",
-    "gold_answer": "BERT uses WordPiece embeddings with segment and learned positional embeddings plus [CLS]/[SEP] tokens, whereas T5 uses SentencePiece vocabulary with relative position embeddings and task text prefixes.",
+    "gold_answer": "BERT uses WordPiece tokens, [CLS] and [SEP], and sums token, segment, and position embeddings. T5 uses SentencePiece, prefixes the input with text identifying the task, and adds a learned relative-position bias to attention logits.",
     "gold_paper_ids": [
       "1810.04805",
       "1910.10683"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "1810.04805::p4::c0012",
+      "1910.10683::p12::c0035",
+      "1910.10683::p5::c0013",
+      "1910.10683::p8::c0022"
+    ],
     "question_type": "multi_hop",
     "cluster": "transformer",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-03",
     "question": "How do RoBERTa and ALBERT modify BERT's Next Sentence Prediction (NSP) objective?",
-    "gold_answer": "RoBERTa removes NSP completely after showing it hurts or adds no gain on downstream tasks, while ALBERT replaces NSP with Sentence-Order Prediction (SOP) to model inter-sentence coherence.",
+    "gold_answer": "RoBERTa removes NSP and reports matching or slightly better downstream performance in its comparison. ALBERT replaces NSP with sentence-order prediction to model inter-sentence coherence.",
     "gold_paper_ids": [
       "1907.11692",
       "1909.11942"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "1907.11692::p5::c0025",
+      "1909.11942::p5::c0016"
+    ],
     "question_type": "multi_hop",
     "cluster": "transformer",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-04",
@@ -46,36 +60,52 @@
       "2106.09685",
       "2305.14314"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "2106.09685::p1::c0001",
+      "2106.09685::p5::c0017",
+      "2305.14314::p1::c0001"
+    ],
     "question_type": "multi_hop",
     "cluster": "transformer",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-05",
     "question": "Compare exact attention computation in FlashAttention against standard Transformer self-attention.",
-    "gold_answer": "Standard self-attention materializes the N x N attention matrix in HBM, incurring O(N^2) HBM memory accesses; FlashAttention uses tiling and online softmax in GPU SRAM to compute exact attention with IO-aware sub-quadratic HBM reads/writes.",
+    "gold_answer": "Both compute scaled dot-product attention. Standard implementations store the quadratic score and probability matrices in GPU high-bandwidth memory. FlashAttention tiles the computation in on-chip SRAM and accumulates softmax across blocks, reducing memory traffic while computing exact attention.",
     "gold_paper_ids": [
       "1706.03762",
       "2205.14135"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "1706.03762::p4::c0010",
+      "2205.14135::p4::c0012",
+      "2205.14135::p2::c0004",
+      "2205.14135::p2::c0005"
+    ],
     "question_type": "multi_hop",
     "cluster": "transformer",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-06",
     "question": "How does DDIM accelerate sampling compared to DDPM without retraining?",
-    "gold_answer": "DDIM generalizes DDPM's forward Markovian diffusion process to a family of non-Markovian processes with the same marginals, enabling deterministic ODE-like trajectories in far fewer sampling steps.",
+    "gold_answer": "DDPM samples through a learned reverse Markov chain. DDIM constructs non-Markovian processes with the same training objective, allowing the trained denoiser to sample deterministically on a shorter sequence of timesteps.",
     "gold_paper_ids": [
       "2006.11239",
       "2010.02502"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "2006.11239::p2::c0004",
+      "2010.02502::p1::c0001",
+      "2010.02502::p7::c0026"
+    ],
     "question_type": "multi_hop",
     "cluster": "diffusion",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-07",
@@ -85,10 +115,14 @@
       "2105.05233",
       "2207.12598"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "2105.05233::p6::c0017",
+      "2207.12598::p5::c0019"
+    ],
     "question_type": "multi_hop",
     "cluster": "diffusion",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-08",
@@ -98,10 +132,14 @@
       "2006.11239",
       "2112.10752"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "2006.11239::p4::c0014",
+      "2112.10752::p1::c0001"
+    ],
     "question_type": "multi_hop",
     "cluster": "diffusion",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-09",
@@ -111,10 +149,15 @@
       "2112.10752",
       "2212.09748"
     ],
-    "gold_chunk_ids": [],
+    "gold_chunk_ids": [
+      "2112.10752::p4::c0017",
+      "2212.09748::p1::c0001",
+      "2212.09748::p6::c0022"
+    ],
     "question_type": "multi_hop",
     "cluster": "diffusion",
-    "needs_chunk_verification": true
+    "needs_chunk_verification": false,
+    "review_source": "Codex evidence selection confirmed by user"
   },
   {
     "question_id": "DEV-10",

@@ -28,7 +28,8 @@ GROUNDING & OUTPUT RULES:
 2. Use concise Markdown headings and a comparative Markdown table whenever comparing multiple models or papers.
 3. In `claims`, enumerate each concrete scientific claim made in `report_markdown` with a unique `claim_id` (C1, C2, ...), exact `statement`, and `cited_chunk_ids`.
 4. NEVER invent facts, metrics, equations, or chunk IDs not present in <source_chunk>. If evidence is missing for a specific point, explicitly note that it is missing rather than guessing.
-5. If previous Verifier feedback is provided, revise the draft to resolve Unsupported/Contradicted/Partially Supported claims using the newly retrieved chunks, or omit/qualify claims that still lack proof."""
+5. If previous Verifier feedback is provided, revise the draft to resolve Unsupported/Contradicted/Partially Supported claims using the newly retrieved chunks, or omit/qualify claims that still lack proof.
+6. If the supplied passages cannot answer any part of the question, start the report with [Abstained]."""
 
 
 def make_writer_node(

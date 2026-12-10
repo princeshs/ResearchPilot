@@ -6,7 +6,7 @@ import logging
 import random
 import re
 import statistics
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from backend.app.config import get_settings
 from backend.app.evaluation.schemas import (
@@ -76,11 +76,9 @@ def precision_at_k(retrieved_ids: Sequence[str], gold_ids: Sequence[str], k: int
     gold_set = set(gold_ids)
     if not gold_set:
         return 1.0 if not retrieved_ids else 0.0
-    top_k = list(retrieved_ids)[:k]
-    if not top_k:
-        return 0.0
+    top_k = list(dict.fromkeys(retrieved_ids))[:k]
     hits = sum(1 for item in top_k if item in gold_set)
-    return hits / min(k, len(top_k))
+    return hits / k
 
 
 def reciprocal_rank(retrieved_ids: Sequence[str], gold_ids: Sequence[str]) -> float:
@@ -88,7 +86,7 @@ def reciprocal_rank(retrieved_ids: Sequence[str], gold_ids: Sequence[str]) -> fl
     gold_set = set(gold_ids)
     if not gold_set:
         return 1.0 if not retrieved_ids else 0.0
-    for idx, item in enumerate(retrieved_ids, start=1):
+    for idx, item in enumerate(dict.fromkeys(retrieved_ids), start=1):
         if item in gold_set:
             return 1.0 / idx
     return 0.0
@@ -118,26 +116,26 @@ def bootstrap_ci(
     n_resamples: int = 1000,
     confidence: float = 0.95,
     seed: int = 42,
+    statistic: Callable[[Sequence[float]], float] = statistics.fmean,
 ) -> BootstrapMetric:
     """Compute sample mean and percentile 95% bootstrap confidence interval."""
     if not values:
         return BootstrapMetric(mean=0.0, ci_low=0.0, ci_high=0.0)
 
     n = len(values)
-    obs_mean = sum(values) / n
+    observed = statistic(values)
     if n == 1:
-        return BootstrapMetric(mean=obs_mean, ci_low=obs_mean, ci_high=obs_mean)
+        return BootstrapMetric(mean=observed, ci_low=observed, ci_high=observed)
 
     rng = random.Random(seed)
     means: list[float] = []
     for _ in range(n_resamples):
-        sample_sum = sum(values[rng.randrange(n)] for _ in range(n))
-        means.append(sample_sum / n)
+        means.append(statistic([values[rng.randrange(n)] for _ in range(n)]))
 
     means.sort()
     alpha = (1.0 - confidence) / 2.0
     return BootstrapMetric(
-        mean=round(obs_mean, 4),
+        mean=round(observed, 4),
         ci_low=round(_percentile(means, alpha), 4),
         ci_high=round(_percentile(means, 1.0 - alpha), 4),
     )
@@ -276,6 +274,9 @@ def evaluate_verifier(
     llm_client: GeminiClient | None = None,
     verifier_model: str | None = None,
     dry_run: bool = False,
+    load_prediction: Callable[[str], str | None] | None = None,
+    save_prediction: Callable[[str, str], None] | None = None,
+    bootstrap_resamples: int = 1000,
 ) -> VerifierBenchmarkResult:
     """Benchmark the post-draft Verifier on claim-passage pairs across the 4 statuses."""
     settings = get_settings()
@@ -287,6 +288,10 @@ def evaluate_verifier(
         gold_labels.append(pair.gold_label)
         if dry_run or llm_client is None:
             pred_labels.append(_predict_pair_heuristic(pair))
+            continue
+        previous = load_prediction(pair.pair_id) if load_prediction else None
+        if previous is not None:
+            pred_labels.append(VerificationStatus(previous))
             continue
 
         chunk_id = pair.chunk_id or f"{pair.paper_id or 'paper'}::p1::c0000"
@@ -325,7 +330,11 @@ def evaluate_verifier(
             response_schema=VerifierOutput,
             temperature=0.0,
         )
-        pred = out.audits[0].status if out.audits else VerificationStatus.UNSUPPORTED
+        pred = next((audit.status for audit in out.audits if audit.claim_id == pair.pair_id), None)
+        if pred is None:
+            raise ValueError(f"Verifier omitted the verdict for {pair.pair_id}")
+        if save_prediction:
+            save_prediction(pair.pair_id, pred.value)
         pred_labels.append(pred)
 
     macro_f1, accuracy, per_class, matrix = compute_classification_metrics(
@@ -333,10 +342,23 @@ def evaluate_verifier(
         pred_labels=pred_labels,
         labels_order=VERIFICATION_LABELS_ORDER,
     )
+    strata = [[i for i, gold in enumerate(gold_labels) if gold == label] for label in VERIFICATION_LABELS_ORDER]
+    rng = random.Random(42)
+    f1_samples = []
+    for _ in range(bootstrap_resamples):
+        indices = [rng.choice(group) for group in strata for _ in group]
+        f1_samples.append(compute_classification_metrics(
+            [gold_labels[i] for i in indices],
+            [pred_labels[i] for i in indices],
+            VERIFICATION_LABELS_ORDER,
+        )[0])
+    f1_samples.sort()
+    ci = BootstrapMetric(mean=macro_f1, ci_low=_percentile(f1_samples, 0.025), ci_high=_percentile(f1_samples, 0.975))
     return VerifierBenchmarkResult(
         model="heuristic-dry-run" if dry_run else model,
         num_pairs=len(pairs),
         macro_f1=macro_f1,
+        macro_f1_ci=ci,
         accuracy=accuracy,
         per_class=per_class,
         labels_order=VERIFICATION_LABELS_ORDER,

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, ExternalLink, FileCheck2 } from "lucide-react";
+import { flushSync } from "react-dom";
+import { ChevronDown, ChevronRight, Download, ExternalLink, FileCheck2, Printer } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -27,8 +28,35 @@ function stripTrailingAuditSection(markdown: string, hasStructuredClaims: boolea
   return idx >= 0 ? markdown.slice(0, idx).trim() : markdown;
 }
 
-function isHttpUrl(url: string): boolean {
-  return url.startsWith("http://") || url.startsWith("https://");
+function citationUrl(citation: CitationEntry): string | undefined {
+  if (/^https?:\/\/arxiv\.org\/abs\/[a-zA-Z0-9./-]+$/.test(citation.arxiv_url)) {
+    return `${citation.arxiv_url.replace("/abs/", "/pdf/")}#page=${citation.page_number}`;
+  }
+  if (/^https?:\/\//.test(citation.arxiv_url)) return citation.arxiv_url;
+  return undefined;
+}
+
+function downloadMarkdown(report: FinalResearchReport, article: string) {
+  const lines = ["# ResearchPilot report", "", report.query, "", article, "", "## Claim audit", ""];
+  for (const claim of report.claims) {
+    lines.push(
+      `### ${claim.claim_id} · ${claim.status}`, "", claim.statement, "", claim.rationale, "",
+      `Evidence: ${claim.evidence_chunk_ids.join(", ") || "None cited"}`, "",
+    );
+  }
+  lines.push("## Sources", "");
+  for (const citation of report.citations) {
+    const url = citationUrl(citation);
+    lines.push(
+      `- \`${citation.chunk_id}\` · ${citation.title} · p.${citation.page_number}${url ? ` · <${url}>` : ""}`,
+    );
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/markdown" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "researchpilot-report.md";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function VerifiedReportView({ report, isStreaming }: VerifiedReportViewProps) {
@@ -64,7 +92,7 @@ export function VerifiedReportView({ report, isStreaming }: VerifiedReportViewPr
   const displayMarkdown = stripTrailingAuditSection(report.report_markdown, report.claims.length > 0);
 
   return (
-    <section className="space-y-4">
+    <section className="research-report space-y-4">
       {/* Verification Summary Bar */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -76,6 +104,28 @@ export function VerifiedReportView({ report, isStreaming }: VerifiedReportViewPr
             </p>
           </div>
 
+          <div className="report-controls flex flex-wrap gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => downloadMarkdown(report, displayMarkdown)}
+              className="flex items-center gap-1 rounded border border-slate-300 px-2 py-1.5 hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" /> Markdown
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                flushSync(() => {
+                  setAuditExpanded(true);
+                  setSourcesExpanded(true);
+                });
+                window.print();
+              }}
+              className="flex items-center gap-1 rounded border border-slate-300 px-2 py-1.5 hover:bg-slate-50"
+            >
+              <Printer className="h-3.5 w-3.5" /> Print / Save PDF
+            </button>
+          </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 ring-1 ring-emerald-200">
               Supported: {summary.supported}
@@ -156,10 +206,11 @@ export function VerifiedReportView({ report, isStreaming }: VerifiedReportViewPr
                         }
 
                         const label = `${cit.paper_id} · p.${cit.page_number} (${cit.section})`;
-                        return isHttpUrl(cit.arxiv_url) ? (
+                        const url = citationUrl(cit);
+                        return url ? (
                           <a
                             key={chunkId}
-                            href={cit.arxiv_url}
+                            href={url}
                             target="_blank"
                             rel="noreferrer"
                             title={`${cit.title} [${cit.chunk_id}]`}
@@ -219,14 +270,14 @@ export function VerifiedReportView({ report, isStreaming }: VerifiedReportViewPr
                   <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">
                     {cit.chunk_id}
                   </code>
-                  {isHttpUrl(cit.arxiv_url) && (
+                  {citationUrl(cit) && (
                     <a
-                      href={cit.arxiv_url}
+                      href={citationUrl(cit)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-blue-700 hover:underline"
                     >
-                      arXiv
+                      Open source
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   )}

@@ -23,7 +23,8 @@ CITATION & GROUNDING RULES:
 1. Cite every factual claim, architectural detail, training objective, equation, or numerical result inline using the exact format: [chunk_id | Title, p.X] (for example: [1810.04805::p3::c0008 | BERT, p.3]).
 2. Do NOT fabricate paper titles, metrics, section numbers, or citations that are not present in <source_chunk> tags.
 3. If the provided chunks lack sufficient evidence for part of the question, explicitly state that the evidence is missing or flag it as [Unsupported].
-4. When comparing multiple papers, include a concise Markdown comparison table where appropriate."""
+4. When comparing multiple papers, include a concise Markdown comparison table where appropriate.
+5. If the supplied passages cannot answer any part of the question, start the report with [Abstained]."""
 
 
 class SingleCallResearchRunner:

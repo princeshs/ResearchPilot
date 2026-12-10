@@ -2,8 +2,7 @@
 
 **An Evidence-Grounded Multi-Agent Scientific Research Assistant Using Hybrid RAG and Knowledge Graphs**
 
-> **Current Status:** **V1 (Ingestion + Hybrid Retrieval) & V2 (4-Node LangGraph + FastAPI SSE + React/Vite UI)** + **Evaluation Foundation (E1–E4 Harness)** implemented.  
-> V3 will add canonicalized Neo4j GraphRAG and the E5 ablation.
+> Ingestion, audited reports, Neo4j GraphRAG, and Markdown/PDF export are implemented. The E1–E5 dry run is available, and the controlled benchmark awaits human-reviewed labels. [Roadmap and verification record](docs/ROADMAP.md)
 
 ---
 
@@ -129,9 +128,15 @@ cp .env.example .env
 ```
 
 ### 3. Run V1 & V2 Verifications
+
+The V1 smoke test uses Poppler's `pdftoppm` and `pdftotext` to generate a scanned PDF fixture and check indexed citations against their source pages.
+
 ```bash
-# V1: Download, parse, chunk, index 3 Transformer papers & test E1/E2/E3 modes
+# V1: Parse and index five papers through arXiv and PDF uploads in a temporary collection
 backend/.venv/bin/python backend/scripts/test_v1_retrieval.py
+
+# Seed the default collection for the V2 verification
+backend/.venv/bin/python backend/scripts/build_eval_corpus.py --limit 3 --skip-existing --fail-fast
 
 # V2: Verify parsed cache, chunk merge, retry cap, /api/health, LangGraph & SSE
 backend/.venv/bin/python backend/scripts/test_v2_graph.py --verify-sse
@@ -152,16 +157,37 @@ Open `http://127.0.0.1:5173` in your browser. To verify the frontend production 
 cd frontend && npm run build
 ```
 
-### 5. Build Evaluation Corpus & Run Controlled Benchmarks (E1–E4 + Verifier)
-*(Stop `uvicorn` first if using default local `./qdrant_data`, or pass `--qdrant-path` / `QDRANT_URL`.)*
+### 5. Run the evaluation
+
+The [corpus manifest](data/eval/corpus_manifest.json) records 63 papers and 5,643 chunks. This checkout has a repaired local index under `qdrant_data/task1_eval.CBkOiv`. For a new index, supply the intended corpus papers to `build_eval_corpus.py`. Its default set contains the original 55 curated arXiv papers. Eight custom inputs complete the recorded manifest, including two local PDF entries.
+
 ```bash
-# 1. Index the curated 55-paper evaluation corpus (18 Transformer, 18 Diffusion, 19 Distractors)
-backend/.venv/bin/python backend/scripts/build_eval_corpus.py --fetch-s2
+EVAL_INDEX=qdrant_data/task1_eval.CBkOiv
+backend/.venv/bin/python backend/scripts/prepare_eval_datasets.py \
+  --qdrant-path "$EVAL_INDEX" --populate-candidates
 
-# 2. Export candidate chunks & claim-passage pairs from Qdrant for hand verification
-backend/.venv/bin/python backend/scripts/prepare_eval_datasets.py --populate-candidates
-
-# 3. Run controlled E1-E4 + QASPER + Verifier Macro-F1 benchmark (or --dry-run --limit 3)
-backend/.venv/bin/python backend/scripts/run_evaluation.py --include-qasper
+backend/.venv/bin/python backend/scripts/run_evaluation.py \
+  --qdrant-path "$EVAL_INDEX" --dry-run --limit 2 \
+  --output-dir experiments/results/dry_run
 ```
-Outputs are written to `experiments/results/e1_e4_benchmark.json` and `experiments/results/e1_e4_benchmark.md`.
+
+The [saved pilot](experiments/results/roadmap_pilot/benchmark_dry_run.md) checks E1–E5 execution using stub answers and provisional labels. For live results, have a human review the evidence IDs and verifier pairs. Keep the development questions for tuning. Select the approved corpus for live model calls and use the same fixed writer and evidence budget across arms. The runner saves completed questions and verifier predictions to SQLite. Repeat the same command and output directory to resume a stopped run.
+
+The four repository-written single-paper examples are local smoke questions. For official QASPER results, import held-out examples with `backend/scripts/import_qasper.py`, map the source evidence to reviewed chunks in a dedicated index, then provide both `--qasper-file` and `--qasper-qdrant-path`. The [roadmap](docs/ROADMAP.md) records the five imported examples.
+
+### 6. Enable GraphRAG
+
+Set `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE` for a Neo4j database dedicated to the evaluation corpus. The checked-in scientific facts cover a subset of the corpus and retain exact chunk IDs and source quotes. Use `--extract-to` to generate further candidates for review.
+
+```bash
+backend/.venv/bin/python backend/scripts/build_scientific_graph.py \
+  --qdrant-path "$EVAL_INDEX" --facts data/eval/graph_facts.json
+
+backend/.venv/bin/python backend/scripts/run_evaluation.py \
+  --qdrant-path "$EVAL_INDEX" --arms E1 E2 E3 E4 E5 \
+  --include-qasper --qasper-file data/eval/qasper_v03_candidates.json \
+  --qasper-qdrant-path qdrant_data/qasper-v03-sample/index \
+  --dry-run --limit 2 --output-dir experiments/results/roadmap_pilot
+```
+
+Restart the API with the Neo4j settings to select **GraphRAG** in the UI. Select **Markdown** or **Print / Save PDF** on a completed report to export the synthesis, claim statuses, and sources. ArXiv citation links open the PDF at the cited page.

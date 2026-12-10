@@ -173,10 +173,14 @@ def build_corpus(
         for idx, (pid, label, cl_name) in enumerate(ordered_targets, start=1):
             print(f"[{idx}/{len(ordered_targets)}] ({cl_name}) {pid} - {label}")
             try:
-                if skip_existing and not recreate and retriever.has_paper(pid):
-                    if pid in existing_entries:
-                        print(f"   -> Skipped (already indexed: {existing_entries[pid].chunk_count} chunks)")
+                if skip_existing and not recreate:
+                    expected = existing_entries.get(pid)
+                    stored = retriever.count_paper_chunks(pid)
+                    if expected and stored > 0 and stored == expected.chunk_count:
+                        print(f"   -> Skipped (already indexed: {stored} chunks)")
                         continue
+                    if expected and stored != expected.chunk_count:
+                        print(f"   -> Rebuilding ({stored} indexed, {expected.chunk_count} in manifest)")
 
                 paper = arxiv_client.fetch_metadata(pid)
                 pdf_path = arxiv_client.download_pdf(paper)
@@ -186,12 +190,8 @@ def build_corpus(
                     uncached_parses += 1
                 chunks = chunker.chunk_document(parsed, paper=paper)
 
-                if skip_existing and not recreate and retriever.has_paper(paper.paper_id):
-                    indexed = len(chunks)
-                    print(f"   -> Already in Qdrant ({indexed} chunks); manifest updated.")
-                else:
-                    retriever.delete_paper_chunks(paper.paper_id)
-                    indexed = retriever.index_chunks(chunks)
+                retriever.delete_paper_chunks(paper.paper_id)
+                indexed = retriever.index_chunks(chunks)
 
                 if s2_client is not None and not s2_rate_limited:
                     try:

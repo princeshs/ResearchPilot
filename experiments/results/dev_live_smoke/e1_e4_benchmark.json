@@ -1,0 +1,96 @@
+{
+  "dataset_path": "data/eval/dev_questions.json",
+  "qdrant_collection": "researchpilot_chunks",
+  "writer_model": "gemini-3.5-flash-lite",
+  "judge_model": "gemini-3.5-flash-lite",
+  "bootstrap_resamples": 1000,
+  "arms": {
+    "E3": {
+      "arm_name": "E3",
+      "retrieval_mode": "hybrid_rerank",
+      "orchestration": "single_call",
+      "writer_model": "gemini-3.5-flash-lite",
+      "judge_model": "gemini-3.5-flash-lite",
+      "num_questions": 1,
+      "recall_at_5": {
+        "mean": 0.5,
+        "ci_low": 0.5,
+        "ci_high": 0.5
+      },
+      "precision_at_5": {
+        "mean": 0.2,
+        "ci_low": 0.2,
+        "ci_high": 0.2
+      },
+      "mrr": {
+        "mean": 0.3333,
+        "ci_low": 0.3333,
+        "ci_high": 0.3333
+      },
+      "faithfulness": {
+        "mean": 0.95,
+        "ci_low": 0.95,
+        "ci_high": 0.95
+      },
+      "answer_relevancy": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "citation_precision": {
+        "mean": 0.85,
+        "ci_low": 0.85,
+        "ci_high": 0.85
+      },
+      "median_latency_sec": 16.54,
+      "latency_ci": {
+        "mean": 16.54,
+        "ci_low": 16.54,
+        "ci_high": 16.54
+      },
+      "abstention_count": 0,
+      "correct_abstentions": 0,
+      "per_question": [
+        {
+          "question_id": "DEV-01",
+          "question": "How does BERT's bidirectional encoder differ from the original Transformer encoder-decoder architecture?",
+          "gold_granularity": "chunk_id",
+          "retrieved_chunk_ids": [
+            "1810.04805::p1::c0001",
+            "1910.10683::p18::c0051",
+            "1810.04805::p3::c0010",
+            "1910.10683::p11::c0032",
+            "1810.04805::p13::c0055"
+          ],
+          "retrieved_paper_ids": [
+            "1810.04805",
+            "1910.10683",
+            "1810.04805",
+            "1910.10683",
+            "1810.04805"
+          ],
+          "recall_at_5": 0.5,
+          "precision_at_5": 0.2,
+          "mrr": 0.3333,
+          "latency_sec": 16.54,
+          "faithfulness": 0.95,
+          "answer_relevancy": 1.0,
+          "citation_precision": 0.85,
+          "abstained": false,
+          "answer_preview": "Based on the provided evidence, BERT's architecture differs from the original Transformer encoder-decoder model in the following key ways:\n\n### 1. Single Stack vs. Two-Stack Architecture\nWhile the original Transformer proposed by Vaswani et",
+          "answer_markdown": "Based on the provided evidence, BERT's architecture differs from the original Transformer encoder-decoder model in the following key ways:\n\n### 1. Single Stack vs. Two-Stack Architecture\nWhile the original Transformer proposed by Vaswani et al. (2017) relies on an encoder-decoder structure consisting of two separate layer stacks, BERT utilizes only a single-stack multi-layer bidirectional Transformer encoder [1810.04805::p3::c0010, 1910.10683::p11::c0032]. \n\n### 2. Bidirectional Context Conditioning\nBERT is explicitly designed to pre-train deep bidirectional representations by jointly conditioning on both left and right context across all of its layers [1810.04805::p1::c0001].\n\n### 3. Parameter Scale\nBecause BERT consists of a single layer stack (e.g., BERTBASE with 110 million parameters), it has roughly half the parameter count of a standard encoder-decoder baseline model where both the encoder and decoder are individually configured to the size of a BERTBASE stack (totaling about 220 million parameters) [1810.04805::p3::c0010, 1910.10683::p11::c0032].\n\n---\n\n### Comparison Table\n\n| Feature | BERT | Original Transformer Encoder-Decoder |\n| :--- | :--- | :--- |\n| **Architecture Type** | Multi-layer bidirectional Transformer encoder (single stack) [1810.04805::p3::c0010, 1910.10683::p11::c0032] | Standard encoder-decoder structure (two separate layer stacks) [1910.10683::p11::c0032] |\n| **Context Conditioning** | Jointly conditions on both left and right context in all layers [1810.04805::p1::c0001] | [Unsupported] |\n| **Parameter Scale (Baseline)** | BERTBASE contains 110M parameters [1810.04805::p3::c0010] | Baseline encoder-decoder contains ~220M parameters (roughly twice BERTBASE) [1910.10683::p11::c0032] |",
+          "expected_abstention": false,
+          "question_type": "multi_hop"
+        }
+      ]
+    }
+  },
+  "qasper_arms": {},
+  "verifier_benchmark": null,
+  "protocol_id": "89f974912a6d69fc0aa384b6c6b7b1ca06758ac88ac0c660ffda8543cfcd715a",
+  "writer_thinking_level": "MEDIUM",
+  "evidence_budget": 5,
+  "dry_run": false,
+  "paired_deltas": {},
+  "target_checks": []
+}

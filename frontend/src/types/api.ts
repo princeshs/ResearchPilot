@@ -13,6 +13,7 @@ export interface HealthResponse {
   collection: string;
   indexed_chunks: number;
   gemini_configured: boolean;
+  graph_configured?: boolean;
   models: {
     planner_verifier: string;
     writer: string;
@@ -109,5 +110,6 @@ export interface ResearchStreamRequest {
   retrieval_mode: RetrievalMode;
   top_k_per_query: number;
   max_iterations: number;
+  use_graph?: boolean;
 }
 
