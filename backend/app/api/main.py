@@ -19,7 +19,11 @@ from pydantic import BaseModel, Field
 
 from backend.app.config import get_settings
 from backend.app.graph.workflow import build_research_graph, stream_research
-from backend.app.llm import GeminiClient, MissingGeminiAPIKeyError
+from backend.app.llm import (
+    GeminiClient,
+    GeminiQuotaExceededError,
+    MissingGeminiAPIKeyError,
+)
 from backend.app.rag.arxiv_client import ArxivClient
 from backend.app.rag.chunking import SectionAwareChunker
 from backend.app.rag.ingestion import DoclingPDFIngestor
@@ -205,6 +209,11 @@ async def research_stream(body: ResearchStreamRequest, request: Request) -> Stre
             loop.call_soon_threadsafe(
                 queue.put_nowait,
                 ("error", {"code": "missing_api_key", "detail": str(exc)}),
+            )
+        except GeminiQuotaExceededError as exc:
+            loop.call_soon_threadsafe(
+                queue.put_nowait,
+                ("error", {"code": "quota_exceeded", "detail": str(exc)}),
             )
         except Exception as exc:
             logger.exception("Error during LangGraph research stream")

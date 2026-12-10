@@ -31,8 +31,25 @@ class MissingGeminiAPIKeyError(RuntimeError):
     """Raised when Gemini generation is invoked without a configured GEMINI_API_KEY."""
 
 
+class GeminiQuotaExceededError(RuntimeError):
+    """Raised when Gemini daily free-tier quota is exhausted (non-retryable)."""
+
+
+def _is_daily_quota_error(exc: BaseException) -> bool:
+    """Return True when a 429 error indicates daily quota exhaustion rather than transient RPM/TPM."""
+    if not (isinstance(exc, genai_errors.APIError) and exc.code == 429):
+        return False
+    msg = str(exc).lower()
+    return any(
+        marker in msg
+        for marker in ("perday", "per day", "generaterequestsperday")
+    )
+
+
 def _is_retryable_gemini_error(exc: BaseException) -> bool:
-    """Retry transient rate-limit (429) or server (5xx) errors from Gemini API."""
+    """Retry transient rate-limit (429) or server (5xx) errors, but fail fast on daily quota."""
+    if _is_daily_quota_error(exc):
+        return False
     if isinstance(exc, genai_errors.APIError):
         return exc.code in {429, 500, 502, 503, 504}
     return False
@@ -102,11 +119,20 @@ class GeminiClient:
         config: types.GenerateContentConfig,
     ) -> types.GenerateContentResponse:
         client = self._get_client()
-        return client.models.generate_content(
-            model=model,
-            contents=contents,
-            config=config,
-        )
+        try:
+            return client.models.generate_content(
+                model=model,
+                contents=contents,
+                config=config,
+            )
+        except genai_errors.APIError as exc:
+            if _is_daily_quota_error(exc):
+                raise GeminiQuotaExceededError(
+                    f"Daily free-tier quota exceeded for model '{model}'. "
+                    "Switch WRITER_MODEL (e.g. 'gemini-3.5-flash-lite') in .env, "
+                    "wait for daily reset, or enable billing."
+                ) from exc
+            raise
 
     def _generate_with_thinking_fallback(
         self,
