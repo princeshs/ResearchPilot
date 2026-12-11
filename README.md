@@ -202,10 +202,23 @@ backend/.venv/bin/python backend/scripts/run_evaluation.py \
 
 The full live command, Neo4j build command, acceptance checks and scorecard are in the [roadmap](docs/ROADMAP.md). Resume interruptions with the same inputs, configuration, and output directory. The checkpoint stores completed question records and verifier predictions. The curated scientific graph covers a subset of the corpus, and the verifier set repeats some claim templates across passages.
 
+### Controlled benchmark results
+
+The live Flash-Lite run covered 30 held-out questions per arm, 20 QASPER question–arm results, and 100 verifier predictions on the frozen public evaluation data.
+
+| Target | Observed | Result |
+|---|---|---|
+| E3 Recall@5 lift over E1 ≥ 10 pp | −4.44 pp | Missed |
+| E4 faithfulness ≥ 0.85 and ≥ 5 pp lift in faithfulness and citation precision over E3 | Faithfulness 0.995. Lifts +0.80 pp and −0.50 pp. | Absolute faithfulness passed. Both lift targets were missed. |
+| E5 Recall@5 lift over E4 ≥ 5 pp and median latency < 90 s | −0.56 pp and 18.62 s | Latency passed. Recall lift was missed. |
+| Verifier Macro-F1 ≥ 0.80 | 0.922 with 95% CI [0.863, 0.962] | Passed |
+
+[Final submission report](docs/FINAL_REPORT.md) · [Live benchmark report](experiments/results/controlled_flash_lite/e1_e5_benchmark.md) · [Per-question results](experiments/results/controlled_flash_lite/e1_e5_benchmark.json) · [Full scorecard with intervals](docs/ROADMAP.md#final-scorecard)
+
 ### 6. Demo and report exports
 
 Configure `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE` to enable GraphRAG. Build the dedicated evaluation graph using the frozen manifest and facts. Start the API with `QDRANT_PATH=qdrant_data/public_arxiv_eval` after the benchmark releases its embedded index lock.
 
 In the browser, ask **Compare the architecture and training objectives of BERT and T5.** Open a citation in **Claim Audit & Sources** and check the linked PDF page. Select **Markdown** and **Print / Save PDF** on the completed report. Compare the exported claim statuses, chunk IDs and source pages against the browser report.
 
-The clean-copy demo produced these checked artifacts. [Markdown report](experiments/results/release_demo/researchpilot-report.md) · [PDF report](experiments/results/release_demo/researchpilot-report.pdf) · [Citation record](experiments/results/release_demo/citation-check.json)
+The final-revision clean-copy demo produced these checked artifacts. [Markdown report](experiments/results/release_demo/final_revision/researchpilot-report.md) · [PDF report](experiments/results/release_demo/final_revision/researchpilot-report.pdf) · [Citation record](experiments/results/release_demo/final_revision/citation-check.json)

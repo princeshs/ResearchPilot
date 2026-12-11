@@ -2,15 +2,15 @@
 
 ResearchPilot helps a researcher synthesize findings across papers and inspect the evidence behind each claim. The application retrieves page-linked passages, drafts a comparative report, audits its claims, and exports the result in Markdown and PDF. The research deliverable measures whether hybrid retrieval, orchestration, and graph traversal improve the evidence and answers under a controlled protocol. [Project proposal, pp. 2–5](../ResearchPilotProblemStatementandSolution.pdf)
 
-**Status on 11 December 2026.** The application and evaluation pipeline are implemented. The engineering checks have exercised ingestion, retrieval, the bounded agent workflow, Neo4j traversal, and browser exports. The proposal’s controlled benchmark and final scorecard remain open.
+**Status on 11 December 2026.** The application and evaluation pipeline are implemented. The engineering checks have exercised ingestion, retrieval, the bounded agent workflow, Neo4j traversal, and browser exports. The controlled benchmark and final demo are complete. The scorecard and reproducibility evidence are published below. The results met the verifier target, the E4 absolute faithfulness target and the E5 latency budget. The relative improvement targets were missed.
 
 ## Release milestones
 
 | Release | Scope | Completion evidence |
 |---|---|---|
 | V1 · Evidence and retrieval · Weeks 1–3 | Cache academic metadata and PDFs, parse with Docling and OCR, preserve PDF pages in chunks, and index dense and BM25 representations in Qdrant. Freeze human-reviewed development, held-out, QASPER and verifier labels. | The five-paper smoke test covers arXiv ingestion, native PDF upload and scanned PDF upload. The repaired index contains 63 papers and 5,643 chunks. The public benchmark snapshot contains 61 papers and 5,495 chunks. |
-| V2 · Audited reports and E1–E4 · Weeks 4–6 | Stream Planner → Researcher → Writer → Verifier over FastAPI SSE. Audit claims into four statuses, retry weak evidence at most twice, expose sources in the UI, and benchmark the retrieval and orchestration arms. | The browser demo produced a live report with verified page links. Controlled fixtures exercised abstention, the retry cap, and stream errors. The scorer and development sweep passed. E1–E4 and verifier results for the audited protocol remain pending. |
-| V3 · GraphRAG and release · Weeks 7–8 | Canonicalize scientific entities in Neo4j, add source-grounded graph candidates to the existing reranker, compare E5 with E4, and document a reproducible release. | A public graph import created 61 paper nodes and 24 scientific relationships. A live GraphRAG answer cited a Neo4j-returned passage, and the clean source snapshot produced checked Markdown and PDF exports. The E5 comparison and release scorecard remain pending. |
+| V2 · Audited reports and E1–E4 · Weeks 4–6 | Stream Planner → Researcher → Writer → Verifier over FastAPI SSE. Audit claims into four statuses, retry weak evidence at most twice, expose sources in the UI, and benchmark the retrieval and orchestration arms. | The browser demo produced a live report with verified page links. Controlled fixtures exercised abstention, the retry cap, and stream errors. The scorer and development sweep passed. The controlled run completed E1–E4 and the 100-pair verifier evaluation. |
+| V3 · GraphRAG and release · Weeks 7–8 | Canonicalize scientific entities in Neo4j, add source-grounded graph candidates to the existing reranker, compare E5 with E4, and document a reproducible release. | A public graph import created 61 paper nodes and 24 scientific relationships. A live GraphRAG answer cited a Neo4j-returned passage, and the clean source snapshot produced checked Markdown and PDF exports. The controlled E5 comparison and release scorecard are published. |
 
 ## Architecture and operating limits
 
@@ -31,7 +31,7 @@ The 11 December audit addressed four issues. Same-name uploads now receive conte
 - The Neo4j T5–GLUE–RoBERTa path resolved to `1907.11692::p7::c0034` on RoBERTa PDF page 7. A separate live GraphRAG report cited the BERT abstract that Neo4j supplied. [Graph path](../experiments/results/release_demo/graph-citation-check.json) · [Live report](../experiments/results/release_demo/live-graph-report.json)
 - The frozen datasets contain 10 development questions, 30 cross-paper held-out questions with 127 evidence references, 100 verifier pairs, and five official QASPER questions. The QASPER index has 85 chunks across two papers. [Frozen input hashes](../experiments/results/frozen_inputs/SHA256SUMS)
 
-## Remaining work
+## Reproduce the controlled evaluation
 
 ### 1. Verify the controlled inputs
 
@@ -75,19 +75,21 @@ backend/.venv/bin/python backend/scripts/run_evaluation.py \
 
 The earlier Flash-Lite writer trial stopped at E4 TEST-19 after Gemini exhausted daily quota. Its 108 completed records remain in `experiments/results/live_final/benchmark_checkpoint.sqlite3` as evidence of the pre-audit verifier protocol. Start the updated run in the new output directory so its scorecard reflects the current verifier behavior. Resume any interruption with the same command and output directory.
 
-The updated run started on 11 December 2026. It saved E1 TEST-01, then hit Gemini's daily quota on E1 TEST-02. Resume at TEST-02 using the existing `controlled_flash_lite` checkpoint once quota is available for the same model.
+The completed run is identified by protocol `df741fec309c8925b3af39c55baaf1fd4a8ca847260e25796e016e79955a34aa`. The checkpoint also contains one record from a separate quota-limited attempt. Use the report’s protocol ID when auditing the checkpoint.
 
 Accept the controlled report once it has exactly 30 unique held-out questions in each arm, five QASPER questions in each of E1–E4, 100 verifier predictions, and a recorded protocol fingerprint. Review failed cases and confirm the recorded writer, judge, thinking level, budget and corpus before interpreting results.
 
-### 3. Publish the scorecard and close the release
+## Final scorecard
 
-Report point estimates and 95% bootstrap intervals. Use paired intervals for between-arm differences. Record pass or miss against each original target and explain any missed target as an experimental finding.
+All 150 held-out records, 20 QASPER records and 100 verifier predictions matched the completed checkpoint. Retrieved chunk IDs resolved in the corresponding index and stayed within the five-chunk budget. Flash-Lite served as writer, planner, judge and verifier with the configured MEDIUM writer thinking level. The run used 1,000 bootstrap resamples and 95% intervals. Differences are paired by question.
 
-| Proposal outcome | Threshold |
-|---|---|
-| Retrieval | E3 multi-hop Recall@5 improves on E1 by at least 10 percentage points. |
-| Orchestration | E4 faithfulness is at least 0.85. E4 improves on E3 by at least 5 percentage points in both faithfulness and citation precision. |
-| GraphRAG | E5 improves on E4 multi-hop Recall@5 by at least 5 percentage points and has median end-to-end latency under 90 seconds. |
-| Verification | Verifier Macro-F1 is at least 0.80 across the four statuses. |
+| Proposal outcome | Target | Observed with 95% intervals | Result |
+|---|---|---|---|
+| Hybrid retrieval and reranking | E3 Recall@5 lift over E1 ≥ 10 percentage points | −4.44 pp [−11.5, +1.6] | Missed |
+| Orchestration | E4 faithfulness ≥ 0.85 and E4 lift over E3 ≥ 5 pp on both faithfulness and citation precision | E4 faithfulness 0.995 [0.985, 1.000]. Faithfulness lift +0.80 pp [−1.0, +2.9]. Citation precision lift −0.50 pp [−8.8, +5.2]. | Absolute faithfulness passed. Both lift targets were missed. |
+| GraphRAG | E5 Recall@5 lift over E4 ≥ 5 pp and median latency < 90 s | Recall lift −0.56 pp [−8.0, +7.0]. Median latency 18.62 s [17.66, 21.99]. | Latency passed. Recall lift was missed. |
+| Verification | Macro-F1 ≥ 0.80 across four statuses | 0.922 [0.863, 0.962], with 92% accuracy | Passed |
 
-Link the live JSON and Markdown reports from the README. Record that the QASPER sample is small, the scientific graph is curated, and some verifier pairs reuse claim templates. Reproduce a benchmark sample from the release source and rerun the browser demo against the final revision. Close V2 and V3 after the scorecard, reproducibility instructions, graph trace, and checked exports are available together.
+The small QASPER sample, curated graph coverage and repeated verifier claim templates limit generalization. The verifier benchmark caps responses at 1,536 tokens. On schema-validation failure, the Gemini client allows two retries and raises the retry temperature to at least 0.2. The report retains the protocol fingerprint and individual records.
+
+[Final submission report and demo](FINAL_REPORT.md) · [Live report](../experiments/results/controlled_flash_lite/e1_e5_benchmark.md) · [Per-question JSON](../experiments/results/controlled_flash_lite/e1_e5_benchmark.json)
