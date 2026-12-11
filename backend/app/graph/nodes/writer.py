@@ -1,4 +1,4 @@
-"""Node 3: Analyst & Writer — drafts structured report and claims using `gemini-4-hydrogen`."""
+"""Node 3: Analyst & Writer — drafts structured report and claims using the configured writer model."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def make_writer_node(
     llm_client: GeminiClient,
     model_name: str | None = None,
 ) -> Callable[[ResearchState], dict]:
-    """Create the LangGraph Analyst & Writer node bound to `gemini-4-hydrogen` (or override)."""
+    """Create the LangGraph Analyst & Writer node using the configured writer model or an explicit override."""
     settings = get_settings()
     active_model = model_name or settings.writer_model
 

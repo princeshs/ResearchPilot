@@ -1,0 +1,902 @@
+[
+  {
+    "pair_id": "VP-001",
+    "claim": "The Transformer computes scaled dot-product attention by dividing QK^T by sqrt(d_k) before softmax.",
+    "passage": "## 3.2.1 Scaled Dot-Product Attention\n\nWe call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension dk, and values of dimension dv. We compute the dot products of the query with all keys, divide each by √dk, and apply a softmax function to obtain the weights on the values.\n\nIn practice, we compute the attention function on a set of queries simultaneously, packed together into a matrix Q. The keys and values are also packed together into matrices K and V . We compute the matrix of outputs as:\n\n$$Attention(Q, K, V ) = softmax( QKT √dk )V (1)$$\n\nThe two most commonly used attention functions are additive attention [2], and dot-product (multiplicative) attention. Dot-product attention is identical to our algorithm, except for the scaling factor of 1 √dk . Additive attention computes the compatibility function using a feed-forward network with a single hidden layer. While the two are similar in theoretical complexity, dot-product attention is much faster and more space-efficient in practice, since it can be implemented using highly optimized matrix multiplication code.\n\nWhile for small values of dk the two mechanisms perform similarly, additive attention outperforms dot product attention without scaling for larger values of dk [3]. We suspect that for large values of dk, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients 4 . To counteract this effect, we scale the dot products by 1 √dk .",
+    "paper_id": "1706.03762",
+    "chunk_id": "1706.03762::p4::c0010",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-002",
+    "claim": "Both the Transformer encoder and decoder consist of N = 6 identical layers.",
+    "passage": "## 3.1 Encoder and Decoder Stacks\n\nEncoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.\n\nDecoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+    "paper_id": "1706.03762",
+    "chunk_id": "1706.03762::p3::c0007",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-003",
+    "claim": "BERT masks 15% of all WordPiece tokens in each sequence at random during MLM pre-training.",
+    "passage": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.\n\nIn order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a \"masked LM\" (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than reconstructing the entire input.\n\nAlthough this allows us to obtain a bidirectional pre-trained model, a downside is that we are creating a mismatch between pre-training and fine-tuning, since the [MASK] token does not appear during fine-tuning. To mitigate this, we do not always replace \"masked\" words with the actual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0014",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-004",
+    "claim": "T5 uses an encoder-decoder Transformer architecture and casts every NLP problem into a text-to-text format.",
+    "passage": "## 4.1 Takeaways\n\n- Text-to-text Our text-to-text framework provides a simple way to train a single model on a wide variety of text tasks using the same loss function and decoding procedure. We showed how this approach can be successfully applied to generative tasks like abstractive summarization, classification tasks like natural language inference, and even regression tasks like STS-B. In spite of its simplicity, we found the text-totext framework obtained comparable performance to task-specific architectures and ultimately produced state-of-the-art results when combined with scale.\n- Architectures While some work on transfer learning for NLP has considered architectural variants of the Transformer, we found the original encoder-decoder form worked best in our text-to-text framework. Though an encoder-decoder model uses twice as many parameters as \"encoder-only\" (e.g. BERT) or \"decoder-only\" (language model) architectures, it has a similar computational cost. We also showed that sharing the parameters in the encoder and decoder did not result in a substantial performance drop while halving the total parameter count.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p41::c0136",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-005",
+    "claim": "DDIM uses a non-Markovian diffusion process to achieve faster deterministic sampling.",
+    "passage": "## ABSTRACT\n\nDenoising diffusion probabilistic models (DDPMs) have achieved high quality image generation without adversarial training, yet they require simulating a Markov chain for many steps in order to produce a sample. To accelerate sampling, we present denoising diffusion implicit models (DDIMs), a more efficient class of iterative implicit probabilistic models with the same training procedure as DDPMs. In DDPMs, the generative process is defined as the reverse of a particular Markovian diffusion process. We generalize DDPMs via a class of non-Markovian diffusion processes that lead to the same training objective. These non-Markovian processes can correspond to generative processes that are deterministic, giving rise to implicit models that produce high quality samples much faster. We empirically demonstrate that DDIMs can produce high quality samples 10× to 50× faster in terms of wall-clock time compared to DDPMs, allow us to trade off computation for sample quality, perform semantically meaningful image interpolation directly in the latent space, and reconstruct observations with very low error.",
+    "paper_id": "2010.02502",
+    "chunk_id": "2010.02502::p1::c0001",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-026",
+    "claim": "The Transformer uses 8 attention heads with d_k = 64 and reduces training cost by 4x compared to RNNs.",
+    "passage": "## 3.2.2 Multi-Head Attention\n\nInstead of performing a single attention function with dmodel-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times with different, learned linear projections to dk, dk and dv dimensions, respectively. On each of these projected versions of queries, keys and values we then perform the attention function in parallel, yielding dv-dimensional output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2.\n\n4 To illustrate why the dot products get large, assume that the components of q and k are independent random variables with mean 0 and variance 1. Then their dot product, q · k = ∑dk i=1 qiki, has mean 0 and variance dk.\n\nMulti-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.\n\n$$MultiHead(Q, K, V ) = Concat(head1, ..., headh)W O$$\n\n$$where headi = Attention(QW Q i , KW K i , V W V i )$$\n\nWhere the projections are parameter matrices W Q i ∈ Rdmodel×dk , W K i ∈ Rdmodel×dk , W V i ∈ Rdmodel×dv and W O ∈ Rhdv×dmodel .\n\nIn this work we employ h = 8 parallel attention layers, or heads. For each of these we use dk = dv = dmodel/h = 64. Due to the reduced dimension of each head, the total computational cost is similar to that of single-head attention with full dimensionality.",
+    "paper_id": "1706.03762",
+    "chunk_id": "1706.03762::p4::c0011",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-027",
+    "claim": "BERT-Large has 24 layers, 16 attention heads, and was trained on Wikipedia and Common Crawl.",
+    "passage": "model sizes: BERTBASE (L=12, H=768, A=12, Total Parameters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Transformer uses constrained self-attention where every token can only attend to context to its left. 4\n\n1 https://github.com/tensorflow/tensor2tensor\n\n2 http://nlp.seas.harvard.edu/2018/04/03/attention.html\n\n3 In all cases we set the feed-forward/filter size to be 4H, i.e., 3072 for the H = 768 and 4096 for the H = 1024.\n\n4 We note that in the literature the bidirectional Trans-\n\nInput/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to unambiguously represent both a single sentence and a pair of sentences (e.g., 〈 Question, Answer 〉) in one token sequence. Throughout this work, a \"sentence\" can be an arbitrary span of contiguous text, rather than an actual linguistic sentence. A \"sequence\" refers to the input token sequence to BERT, which may be a single sentence or two sentences packed together.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p3::c0011",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-028",
+    "claim": "T5-11B outperforms BERT-Large on SuperGLUE and uses cosine learning rate decay.",
+    "passage": "baseline (AdaFactor optimizer, inverse square root learning rate schedule for pre-training, constant learning rate for fine-tuning, dropout regularization, vocabulary, etc.). For reference, these details are described in Section 2.\n\nThe results of this final set of experiments are shown in Table 14. Overall, we achieved state-of-the-art performance on 18 out of the 24 tasks we consider. As expected, our largest (11 billion parameter) model performed best among our model size variants across all tasks. Our T5-3B model variant did beat the previous state of the art in a few tasks, but scaling the model size to 11 billion parameters was the most important ingredient for achieving our best performance. We now analyze the results for each individual benchmark.\n\nWe achieved a state-of-the-art average GLUE score of 90.3. Notably, our performance was substantially better than the previous state-of-the-art for the natural language inference tasks MNLI, RTE, and WNLI. RTE and WNLI are two of the tasks where machine performance has historically lagged behind human performance, which is 93.6 and 95.9 respectively (Wang et al., 2018). In terms of parameter count, our 11B model variant is the largest model that has been submitted to the GLUE benchmark. However, most of the best-scoring submissions use a large amount of ensembling and computation to produce predictions. For example, the best-performing variant of ALBERT (Lan et al., 2019) uses a model similar in size and architecture to our 3B variant (though it has dramatically fewer parameters due to clever parameter sharing). To produce its impressive performance on GLUE, the ALBERT authors ensembled \"from 6 to 17\" models depending on the task. This likely results in it being more computationally expensive to produce predictions with the ALBERT ensemble than it is with T5-11B.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p38::c0118",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-029",
+    "claim": "LoRA injects rank-4 adapters into all feed-forward and attention weights in GPT-3.",
+    "passage": "## 4.2 APPLYING LORA TO TRANSFORMER\n\nIn principle, we can apply LoRA to any subset of weight matrices in a neural network to reduce the number of trainable parameters. In the Transformer architecture, there are four weight matrices in the self-attention module (Wq, Wk, Wv, Wo) and two in the MLP module. We treat Wq (or Wk, Wv) as a single matrix of dimension dmodel × dmodel, even though the output dimension is usually sliced into attention heads. We limit our study to only adapting the attention weights for downstream tasks and freeze the MLP modules (so they are not trained in downstream tasks) both for simplicity and parameter-efficiency.We further study the effect on adapting different types of attention weight matrices in a Transformer in Section 7.1. We leave the empirical investigation of adapting the MLP layers, LayerNorm layers, and biases to a future work.",
+    "paper_id": "2106.09685",
+    "chunk_id": "2106.09685::p5::c0016",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-030",
+    "claim": "Latent Diffusion runs diffusion inside a VQGAN/VAE latent space and uses BERT as its default text encoder.",
+    "passage": "## Abstract\n\nBy decomposing the image formation process into a sequential application of denoising autoencoders, diffusion models (DMs) achieve state-of-the-art synthesis results on image data and beyond. Additionally, their formulation allows for a guiding mechanism to control the image generation process without retraining. However, since these models typically operate directly in pixel space, optimization of powerful DMs often consumes hundreds of GPU days and inference is expensive due to sequential evaluations. To enable DM training on limited computational resources while retaining their quality and flexibility, we apply them in the latent space of powerful pretrained autoencoders. In contrast to previous work, training diffusion models on such a representation allows for the first time to reach a near-optimal point between complexity reduction and detail preservation, greatly boosting visual fidelity. By introducing cross-attention layers into the model architecture, we turn diffusion models into powerful and flexible generators for general conditioning inputs such as text or bounding boxes and high-resolution synthesis becomes possible in a convolutional manner. Our latent diffusion models (LDMs) achieve new state-of-the-art scores for image inpainting and class-conditional image synthesis and highly competitive performance on various tasks, including text-to-image synthesis, unconditional image generation and super-resolution, while significantly reducing computational requirements compared to pixel-based DMs.",
+    "paper_id": "2112.10752",
+    "chunk_id": "2112.10752::p1::c0001",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-051",
+    "claim": "The Transformer model was trained on 64 TPUv4 pods using bfloat16 precision.",
+    "passage": "## 6.1 Machine Translation\n\nOn the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is listed in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs. Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models.\n\nOn the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models, at less than 1/4 the training cost of the previous state-of-the-art model. The Transformer (big) model trained for English-to-French used dropout rate Pdrop = 0.1, instead of 0.3.\n\nFor the base models, we used a single model obtained by averaging the last 5 checkpoints, which were written at 10-minute intervals. For the big models, we averaged the last 20 checkpoints. We used beam search with a beam size of 4 and length penalty α = 0.6 [38]. These hyperparameters were chosen after experimentation on the development set. We set the maximum output length during inference to input length + 50, but terminate early when possible [38].\n\nTable 2 summarizes our results and compares our translation quality and training costs to other model architectures from the literature. We estimate the number of floating point operations used to train a model by multiplying the training time, the number of GPUs used, and an estimate of the sustained single-precision floating-point capacity of each GPU 5 .",
+    "paper_id": "1706.03762",
+    "chunk_id": "1706.03762::p8::c0028",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-052",
+    "claim": "BERT uses RoPE rotary positional embeddings instead of learned absolute position embeddings.",
+    "passage": "was performed on 4 Cloud TPUs in Pod configuration (16 TPU chips total). 13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pretraining took 4 days to complete.\n\nLonger sequences are disproportionately expensive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p13::c0057",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-053",
+    "claim": "T5 relies on FlashAttention-2 kernels to halve activation memory during span corruption.",
+    "passage": "2018; Al-Rfou et al., 2019) or classification and span prediction tasks (Devlin et al., 2018; Yang et al., 2019). We empirically explore these architectural variants in Section 3.2.\n\nOverall, our encoder-decoder Transformer implementation closely follows its originallyproposed form (Vaswani et al., 2017). First, an input sequence of tokens is mapped to a sequence of embeddings, which is then passed into the encoder. The encoder consists of a stack of \"blocks\" , each of which comprises two subcomponents: a self-attention layer followed by a small feed-forward network. Layer normalization (Ba et al., 2016) is applied to the input of each subcomponent. We use a simplified version of layer normalization where the activations are only rescaled and no additive bias is applied. After layer normalization, a residual skip connection (He et al., 2016) adds each subcomponent's input to its output. Dropout (Srivastava et al., 2014) is applied within the feed-forward network, on the skip connection, on the attention weights, and at the input and output of the entire stack. The decoder is similar in structure to the encoder except that it includes a standard attention mechanism after each self-attention layer that attends to the output of the encoder. The self-attention mechanism in the decoder also uses a form of autoregressive or causal selfattention, which only allows the model to attend to past outputs. The output of the final decoder block is fed into a dense layer with a softmax output, whose weights are shared with the input embedding matrix. All attention mechanisms in the Transformer are split up into independent \"heads\" whose outputs are concatenated before being further processed.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p4::c0011",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-054",
+    "claim": "DDPM requires a separate discriminator network trained with adversarial hinge loss.",
+    "passage": "## 1 Introduction\n\nDeep generative models of all kinds have recently exhibited high quality samples in a wide variety of data modalities. Generative adversarial networks (GANs), autoregressive models, flows, and variational autoencoders (VAEs) have synthesized striking image and audio samples [14, 27, 3, 58, 38, 25, 10, 32, 44, 57, 26, 33, 45], and there have been remarkable advances in energy-based modeling and score matching that have produced images comparable to those of GANs [11, 55].\n\nFigure 1: Generated samples on CelebA-HQ 256 × 256 (left) and unconditional CIFAR10 (right)\n\n34th Conference on Neural Information Processing Systems (NeurIPS 2020), Vancouver, Canada.\n\nPieter Abbeel UC Berkeley pabbeel@cs.berkeley.edu q(xt|xt-1)\n\nFigure 2: The directed graphical model considered in this work.\n\nThis paper presents progress in diffusion probabilistic models [53]. A diffusion probabilistic model (which we will call a \"diffusion model\" for brevity) is a parameterized Markov chain trained using variational inference to produce samples matching the data after finite time. Transitions of this chain are learned to reverse a diffusion process, which is a Markov chain that gradually adds noise to the data in the opposite direction of sampling until signal is destroyed. When the diffusion consists of small amounts of Gaussian noise, it is sufficient to set the sampling chain transitions to conditional Gaussians too, allowing for a particularly simple neural network parameterization.",
+    "paper_id": "2006.11239",
+    "chunk_id": "2006.11239::p1::c0002",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-055",
+    "claim": "QLoRA eliminates the need for backpropagation by using zeroth-order evolutionary search.",
+    "passage": "## Abstract\n\nWe present QLORA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLORA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters (LoRA). Our best model family, which we name Guanaco, outperforms all previous openly released models on the Vicuna benchmark, reaching 99.3% of the performance level of ChatGPT while only requiring 24 hours of finetuning on a single GPU. QLORA introduces a number of innovations to save memory without sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights (b) Double Quantization to reduce the average memory footprint by quantizing the quantization constants, and (c) Paged Optimizers to manage memory spikes. We use QLORA to finetune more than 1,000 models, providing a detailed analysis of instruction following and chatbot performance across 8 instruction datasets, multiple model types (LLaMA, T5), and model scales that would be infeasible to run with regular finetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA finetuning on a small high-quality dataset leads to state-of-the-art results, even when using smaller models than the previous SoTA.",
+    "paper_id": "2305.14314",
+    "chunk_id": "2305.14314::p1::c0001",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-076",
+    "claim": "The Transformer omits residual connections and layer normalization inside its encoder sub-layers.",
+    "passage": "## 3.1 Encoder and Decoder Stacks\n\nEncoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.\n\nDecoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+    "paper_id": "1706.03762",
+    "chunk_id": "1706.03762::p3::c0007",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-077",
+    "claim": "BERT trains exclusively from left to right as a causal unidirectional language model.",
+    "passage": "## 3.1 Pre-training BERT\n\nUnlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left language models to pre-train BERT. Instead, we pre-train BERT using two unsupervised tasks, described in this section. This step is presented in the left part of Figure 1.\n\nTask #1: Masked LM Intuitively, it is reasonable to believe that a deep bidirectional model is strictly more powerful than either a left-to-right model or the shallow concatenation of a left-toright and a right-to-left model. Unfortunately, standard conditional language models can only be trained left-to-right or right-to-left, since bidirectional conditioning would allow each word to indirectly \"see itself\", and the model could trivially predict the target word in a multi-layered context.\n\nformer is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0013",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-078",
+    "claim": "T5 uses an encoder-only architecture identical to BERT for classification tasks.",
+    "passage": "## 3.1.1 Model\n\nFor our model, we use a standard encoder-decoder Transformer as proposed by Vaswani et al. (2017). While many modern approaches to transfer learning for NLP use a Transformer architecture consisting of only a single \"stack\" (e.g. for language modeling (Radford et al., 2018; Dong et al., 2019) or classification and span prediction (Devlin et al., 2018; Yang et al., 2019)), we found that using a standard encoder-decoder structure achieved good results on both generative and classification tasks. We explore the performance of different model architectures in Section 3.2.\n\nOur baseline model is designed so that the encoder and decoder are each similar in size and configuration to a \"BERTBASE \" (Devlin et al., 2018) stack. Specifically, both the encoder and decoder consist of 12 blocks (each block comprising self-attention, optional encoder-decoder attention, and a feed-forward network). The feed-forward networks in each block consist of a dense layer with an output dimensionality of dff = 3072 followed by a ReLU nonlinearity and another dense layer. The \"key\" and \"value\" matrices of all attention mechanisms have an inner dimensionality of dkv = 64 and all attention mechanisms have 12 heads. All other sub-layers and embeddings have a dimensionality of dmodel = 768. In total, this results in a model with about 220 million parameters. This is roughly twice the number of parameters of BERTBASE since our baseline model contains two layer stacks instead of one. For regularization, we use a dropout probability of 0.1 everywhere dropout is applied in the model.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p11::c0032",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-079",
+    "claim": "RoBERTa found that keeping Next Sentence Prediction consistently improved all downstream benchmarks.",
+    "passage": "= 7) | -/81.3 | 85.8 | 92.7 | 66.1 | | XLNetBASE (K = 6) | -/81.0 | 85.6 | 93.4 | 66.7 |\n\nResults Table 2 shows results for the four different settings. We first compare the original SEGMENT-PAIR input format from Devlin et al. (2019) to the SENTENCE-PAIR format; both formats retain the NSP loss, but the latter uses single sentences. We find that using individual sentences hurts performance on downstream tasks, which we hypothesize is because the model is not able to learn long-range dependencies.\n\nWe next compare training without the NSP loss and training with blocks of text from a single document (DOC-SENTENCES). We find that this setting outperforms the originally published BERTBASE results and that removing the NSP loss matches or slightly improves downstream task performance, in contrast to Devlin et al. (2019). It is possible that the original BERT implementation may only have removed the loss term while still retaining the SEGMENT-PAIR input format.\n\nFinally we find that restricting sequences to come from a single document (DOC-SENTENCES) performs slightly better than packing sequences from multiple documents (FULL-SENTENCES). However, because the DOC-SENTENCES format results in variable batch sizes, we use FULLSENTENCES in the remainder of our experiments for easier comparison with related work.",
+    "paper_id": "1907.11692",
+    "chunk_id": "1907.11692::p5::c0025",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VP-080",
+    "claim": "Classifier-Free Guidance requires training an auxiliary noise-conditioned classifier on ImageNet.",
+    "passage": "## 3.2 CLASSIFIER-FREE GUIDANCE\n\nWhile classifier guidance successfully trades off IS and FID as expected from truncation or low temperature sampling, it is nonetheless reliant on gradients from an image classifier and we seek to eliminate the classifier for the reasons stated in Section 1. Here, we describe classifier-free guidance, which achieves the same effect without such gradients. Classifier-free guidance is an alternative method of modifying ϵθ(zλ, c) to have the same effect as classifier guidance, but without a classifier. Algorithms 1 and 2 describe training and sampling with classifier-free guidance in detail.\n\nInstead of training a separate classifier model, we choose to train an unconditional denoising diffusion model pθ(z) parameterized through a score estimator ϵθ(zλ) together with the conditional model pθ(z|c) parameterized through ϵθ(zλ, c). We use a single neural network to parameterize both models, where for the unconditional model we can simply input a null token ∅ for the class identifier c when predicting the score, i.e. ϵθ(zλ) = ϵθ(zλ, c = ∅). We jointly train the unconditional and Algorithm 2 Conditional sampling with classifier-free guidance",
+    "paper_id": "2207.12598",
+    "chunk_id": "2207.12598::p4::c0018",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-021",
+    "claim": "We perform deduplication at the book level, removing books with more than 90% content overlap.",
+    "passage": "for each subset we list the sampling proportion, number of epochs performed on the subset when training on 1.4T tokens, and disk size. The pre-training runs on 1T tokens have the same sampling proportion.\n\n| Dataset       | Sampling prop.   |   Epochs | Disk size   |\n|---------------|------------------|----------|-------------|\n| CommonCrawl   | 67.0%            |     1.10 | 3.3 TB      |\n| C4            | 15.0%            |     1.06 | 783 GB      |\n| Github        | 4.5%             |     0.64 | 328 GB      |\n| Wikipedia     | 4.5%             |     2.45 | 83 GB       |\n| Books         | 4.5%             |     2.23 | 85 GB       |\n| ArXiv         | 2.5%             |     1.06 | 92 GB       |\n| StackExchange | 2.0%             |     1.03 | 78 GB       |\n\nlanguages, which use either the Latin or Cyrillic scripts: bg, ca, cs, da, de, en, es, fr, hr, hu, it, nl, pl, pt, ro, ru, sl, sr, sv, uk. We process the data to remove hyperlinks, comments and other formatting boilerplate.\n\nGutenberg and Books3 [4.5%]. We include two book corpora in our training dataset: the Gutenberg Project, which contains books that are in the public domain, and the Books3 section of TheP-ile (Gao et al., 2020), a publicly available dataset for training large language models. We perform deduplication at the book level, removing books with more than 90% content overlap.",
+    "paper_id": "2302.13971",
+    "chunk_id": "2302.13971::p2::c0007",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-022",
+    "claim": "We perform deduplication at the book level, removing books with more than 90% content overlap. The run was replicated on different hardware.",
+    "passage": "for each subset we list the sampling proportion, number of epochs performed on the subset when training on 1.4T tokens, and disk size. The pre-training runs on 1T tokens have the same sampling proportion.\n\n| Dataset       | Sampling prop.   |   Epochs | Disk size   |\n|---------------|------------------|----------|-------------|\n| CommonCrawl   | 67.0%            |     1.10 | 3.3 TB      |\n| C4            | 15.0%            |     1.06 | 783 GB      |\n| Github        | 4.5%             |     0.64 | 328 GB      |\n| Wikipedia     | 4.5%             |     2.45 | 83 GB       |\n| Books         | 4.5%             |     2.23 | 85 GB       |\n| ArXiv         | 2.5%             |     1.06 | 92 GB       |\n| StackExchange | 2.0%             |     1.03 | 78 GB       |\n\nlanguages, which use either the Latin or Cyrillic scripts: bg, ca, cs, da, de, en, es, fr, hr, hu, it, nl, pl, pt, ro, ru, sl, sr, sv, uk. We process the data to remove hyperlinks, comments and other formatting boilerplate.\n\nGutenberg and Books3 [4.5%]. We include two book corpora in our training dataset: the Gutenberg Project, which contains books that are in the public domain, and the Books3 section of TheP-ile (Gao et al., 2020), a publicly available dataset for training large language models. We perform deduplication at the book level, removing books with more than 90% content overlap.",
+    "paper_id": "2302.13971",
+    "chunk_id": "2302.13971::p2::c0007",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-023",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "for each subset we list the sampling proportion, number of epochs performed on the subset when training on 1.4T tokens, and disk size. The pre-training runs on 1T tokens have the same sampling proportion.\n\n| Dataset       | Sampling prop.   |   Epochs | Disk size   |\n|---------------|------------------|----------|-------------|\n| CommonCrawl   | 67.0%            |     1.10 | 3.3 TB      |\n| C4            | 15.0%            |     1.06 | 783 GB      |\n| Github        | 4.5%             |     0.64 | 328 GB      |\n| Wikipedia     | 4.5%             |     2.45 | 83 GB       |\n| Books         | 4.5%             |     2.23 | 85 GB       |\n| ArXiv         | 2.5%             |     1.06 | 92 GB       |\n| StackExchange | 2.0%             |     1.03 | 78 GB       |\n\nlanguages, which use either the Latin or Cyrillic scripts: bg, ca, cs, da, de, en, es, fr, hr, hu, it, nl, pl, pt, ro, ru, sl, sr, sv, uk. We process the data to remove hyperlinks, comments and other formatting boilerplate.\n\nGutenberg and Books3 [4.5%]. We include two book corpora in our training dataset: the Gutenberg Project, which contains books that are in the public domain, and the Books3 section of TheP-ile (Gao et al., 2020), a publicly available dataset for training large language models. We perform deduplication at the book level, removing books with more than 90% content overlap.",
+    "paper_id": "2302.13971",
+    "chunk_id": "2302.13971::p2::c0007",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-024",
+    "claim": "We perform deduplication at the book level, removing books with more than 50% content overlap.",
+    "passage": "for each subset we list the sampling proportion, number of epochs performed on the subset when training on 1.4T tokens, and disk size. The pre-training runs on 1T tokens have the same sampling proportion.\n\n| Dataset       | Sampling prop.   |   Epochs | Disk size   |\n|---------------|------------------|----------|-------------|\n| CommonCrawl   | 67.0%            |     1.10 | 3.3 TB      |\n| C4            | 15.0%            |     1.06 | 783 GB      |\n| Github        | 4.5%             |     0.64 | 328 GB      |\n| Wikipedia     | 4.5%             |     2.45 | 83 GB       |\n| Books         | 4.5%             |     2.23 | 85 GB       |\n| ArXiv         | 2.5%             |     1.06 | 92 GB       |\n| StackExchange | 2.0%             |     1.03 | 78 GB       |\n\nlanguages, which use either the Latin or Cyrillic scripts: bg, ca, cs, da, de, en, es, fr, hr, hu, it, nl, pl, pt, ro, ru, sl, sr, sv, uk. We process the data to remove hyperlinks, comments and other formatting boilerplate.\n\nGutenberg and Books3 [4.5%]. We include two book corpora in our training dataset: the Gutenberg Project, which contains books that are in the public domain, and the Books3 section of TheP-ile (Gao et al., 2020), a publicly available dataset for training large language models. We perform deduplication at the book level, removing books with more than 90% content overlap.",
+    "paper_id": "2302.13971",
+    "chunk_id": "2302.13971::p2::c0007",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-025",
+    "claim": "FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD).",
+    "passage": "fraction of the data where the highest predicted probability was on the correct next word, out of 10000 possibilities) on a test set of 1e5 Figure 5: Monotonic learning curves for the large-scale language model word LSTM.\n\nposts from different (non-training) authors. Our model is a 256 node LSTM on a vocabulary of 10,000 words. The input and output embeddings for each word were of dimension 192, and co-trained with the model; there are 4,950,544 parameters in all. We used an unroll of 10 words.\n\nThese experiments required significant computational resources and so we did not explore hyper-parameters as thoroughly: all runs trained on 200 clients per round; FedAvg used B = 8 and E = 1. We explored a variety of learning rates for FedAvg and the baseline FedSGD. Figure 5 shows monotonic learning curves for the best learning rates. FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD). We observed lower variance in test accuracy for FedAvg, see Figure 10 in Appendix A. This figure also include results for E = 5, which performed slightly worse than E = 1.",
+    "paper_id": "1602.05629",
+    "chunk_id": "1602.05629::p8::c0034",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-026",
+    "claim": "FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD). The run was replicated on different hardware.",
+    "passage": "fraction of the data where the highest predicted probability was on the correct next word, out of 10000 possibilities) on a test set of 1e5 Figure 5: Monotonic learning curves for the large-scale language model word LSTM.\n\nposts from different (non-training) authors. Our model is a 256 node LSTM on a vocabulary of 10,000 words. The input and output embeddings for each word were of dimension 192, and co-trained with the model; there are 4,950,544 parameters in all. We used an unroll of 10 words.\n\nThese experiments required significant computational resources and so we did not explore hyper-parameters as thoroughly: all runs trained on 200 clients per round; FedAvg used B = 8 and E = 1. We explored a variety of learning rates for FedAvg and the baseline FedSGD. Figure 5 shows monotonic learning curves for the best learning rates. FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD). We observed lower variance in test accuracy for FedAvg, see Figure 10 in Appendix A. This figure also include results for E = 5, which performed slightly worse than E = 1.",
+    "paper_id": "1602.05629",
+    "chunk_id": "1602.05629::p8::c0034",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-027",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "fraction of the data where the highest predicted probability was on the correct next word, out of 10000 possibilities) on a test set of 1e5 Figure 5: Monotonic learning curves for the large-scale language model word LSTM.\n\nposts from different (non-training) authors. Our model is a 256 node LSTM on a vocabulary of 10,000 words. The input and output embeddings for each word were of dimension 192, and co-trained with the model; there are 4,950,544 parameters in all. We used an unroll of 10 words.\n\nThese experiments required significant computational resources and so we did not explore hyper-parameters as thoroughly: all runs trained on 200 clients per round; FedAvg used B = 8 and E = 1. We explored a variety of learning rates for FedAvg and the baseline FedSGD. Figure 5 shows monotonic learning curves for the best learning rates. FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD). We observed lower variance in test accuracy for FedAvg, see Figure 10 in Appendix A. This figure also include results for E = 5, which performed slightly worse than E = 1.",
+    "paper_id": "1602.05629",
+    "chunk_id": "1602.05629::p8::c0034",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-028",
+    "claim": "FedSGD with η = 18.0 required 820 rounds to reach 22% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD).",
+    "passage": "fraction of the data where the highest predicted probability was on the correct next word, out of 10000 possibilities) on a test set of 1e5 Figure 5: Monotonic learning curves for the large-scale language model word LSTM.\n\nposts from different (non-training) authors. Our model is a 256 node LSTM on a vocabulary of 10,000 words. The input and output embeddings for each word were of dimension 192, and co-trained with the model; there are 4,950,544 parameters in all. We used an unroll of 10 words.\n\nThese experiments required significant computational resources and so we did not explore hyper-parameters as thoroughly: all runs trained on 200 clients per round; FedAvg used B = 8 and E = 1. We explored a variety of learning rates for FedAvg and the baseline FedSGD. Figure 5 shows monotonic learning curves for the best learning rates. FedSGD with η = 18.0 required 820 rounds to reach 10.5% accuracy, while FedAvg with η = 9.0 reached an accuracy of 10.5% in only 35 communication rounds (23× fewer then FedSGD). We observed lower variance in test accuracy for FedAvg, see Figure 10 in Appendix A. This figure also include results for E = 5, which performed slightly worse than E = 1.",
+    "paper_id": "1602.05629",
+    "chunk_id": "1602.05629::p8::c0034",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-029",
+    "claim": "For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation.",
+    "passage": "## 4.2 Results on COCO\n\nWe evaluate Imagen on the COCO validation set using FID score, similar to [53, 41]. Table 1 displays the results. Imagen achieves state of the art zero-shot FID on COCO at 7.27, outperforming the concurrent work of DALL-E 2 [54] and even models trained on COCO. Table 2 reports the human evaluation to test image quality and alignment on the COCO validation set. We report results on the original COCO validation set, as well as a filtered version in which all reference data with people have been removed. For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation. On the set with no people, there is a boost in preference rate of Imagen to 43.6%, indicating Imagen's limited ability to generate photorealistic people. On caption similarity, Imagen's score is on-par with the original reference images, suggesting Imagen's ability to generate images that align well with COCO captions.",
+    "paper_id": "2205.11487",
+    "chunk_id": "2205.11487::p7::c0023",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-030",
+    "claim": "For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation. The run was replicated on different hardware.",
+    "passage": "## 4.2 Results on COCO\n\nWe evaluate Imagen on the COCO validation set using FID score, similar to [53, 41]. Table 1 displays the results. Imagen achieves state of the art zero-shot FID on COCO at 7.27, outperforming the concurrent work of DALL-E 2 [54] and even models trained on COCO. Table 2 reports the human evaluation to test image quality and alignment on the COCO validation set. We report results on the original COCO validation set, as well as a filtered version in which all reference data with people have been removed. For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation. On the set with no people, there is a boost in preference rate of Imagen to 43.6%, indicating Imagen's limited ability to generate photorealistic people. On caption similarity, Imagen's score is on-par with the original reference images, suggesting Imagen's ability to generate images that align well with COCO captions.",
+    "paper_id": "2205.11487",
+    "chunk_id": "2205.11487::p7::c0023",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-031",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 4.2 Results on COCO\n\nWe evaluate Imagen on the COCO validation set using FID score, similar to [53, 41]. Table 1 displays the results. Imagen achieves state of the art zero-shot FID on COCO at 7.27, outperforming the concurrent work of DALL-E 2 [54] and even models trained on COCO. Table 2 reports the human evaluation to test image quality and alignment on the COCO validation set. We report results on the original COCO validation set, as well as a filtered version in which all reference data with people have been removed. For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation. On the set with no people, there is a boost in preference rate of Imagen to 43.6%, indicating Imagen's limited ability to generate photorealistic people. On caption similarity, Imagen's score is on-par with the original reference images, suggesting Imagen's ability to generate images that align well with COCO captions.",
+    "paper_id": "2205.11487",
+    "chunk_id": "2205.11487::p7::c0023",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-032",
+    "claim": "For photorealism, Imagen achieves 79.4% preference rate indicating high image quality generation.",
+    "passage": "## 4.2 Results on COCO\n\nWe evaluate Imagen on the COCO validation set using FID score, similar to [53, 41]. Table 1 displays the results. Imagen achieves state of the art zero-shot FID on COCO at 7.27, outperforming the concurrent work of DALL-E 2 [54] and even models trained on COCO. Table 2 reports the human evaluation to test image quality and alignment on the COCO validation set. We report results on the original COCO validation set, as well as a filtered version in which all reference data with people have been removed. For photorealism, Imagen achieves 39.2% preference rate indicating high image quality generation. On the set with no people, there is a boost in preference rate of Imagen to 43.6%, indicating Imagen's limited ability to generate photorealistic people. On caption similarity, Imagen's score is on-par with the original reference images, suggesting Imagen's ability to generate images that align well with COCO captions.",
+    "paper_id": "2205.11487",
+    "chunk_id": "2205.11487::p7::c0023",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-033",
+    "claim": "To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data.",
+    "passage": "## B.1.1 FINE-TUNING\n\nWe fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over learning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data. For final results we train on the entire training set and evaluate on the respective test data. For fine-tuning ResNets and hybrid models we use the exact same setup, with the only exception of ImageNet where we add another value 0.06 to the learning rate sweep. Additionally, for ResNets we also run the setup of Kolesnikov et al. (2020) and select the best results across this run and our sweep. Finally, if not mentioned otherwise, all fine-tuning experiments run at 384 resolution (running fine-tuning at different resolution than training is common practice (Kolesnikov et al., 2020)).\n\nTable 4: Hyperparameters for fine-tuning. All models are fine-tuned with cosine learning rate decay, a batch size of 512, no weight decay, and grad clipping at global norm 1. If not mentioned otherwise, fine-tuning resolution is 384.",
+    "paper_id": "2010.11929",
+    "chunk_id": "2010.11929::p13::c0050",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-034",
+    "claim": "To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data. The run was replicated on different hardware.",
+    "passage": "## B.1.1 FINE-TUNING\n\nWe fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over learning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data. For final results we train on the entire training set and evaluate on the respective test data. For fine-tuning ResNets and hybrid models we use the exact same setup, with the only exception of ImageNet where we add another value 0.06 to the learning rate sweep. Additionally, for ResNets we also run the setup of Kolesnikov et al. (2020) and select the best results across this run and our sweep. Finally, if not mentioned otherwise, all fine-tuning experiments run at 384 resolution (running fine-tuning at different resolution than training is common practice (Kolesnikov et al., 2020)).\n\nTable 4: Hyperparameters for fine-tuning. All models are fine-tuned with cosine learning rate decay, a batch size of 512, no weight decay, and grad clipping at global norm 1. If not mentioned otherwise, fine-tuning resolution is 384.",
+    "paper_id": "2010.11929",
+    "chunk_id": "2010.11929::p13::c0050",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-035",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## B.1.1 FINE-TUNING\n\nWe fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over learning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data. For final results we train on the entire training set and evaluate on the respective test data. For fine-tuning ResNets and hybrid models we use the exact same setup, with the only exception of ImageNet where we add another value 0.06 to the learning rate sweep. Additionally, for ResNets we also run the setup of Kolesnikov et al. (2020) and select the best results across this run and our sweep. Finally, if not mentioned otherwise, all fine-tuning experiments run at 384 resolution (running fine-tuning at different resolution than training is common practice (Kolesnikov et al., 2020)).\n\nTable 4: Hyperparameters for fine-tuning. All models are fine-tuned with cosine learning rate decay, a batch size of 512, no weight decay, and grad clipping at global norm 1. If not mentioned otherwise, fine-tuning resolution is 384.",
+    "paper_id": "2010.11929",
+    "chunk_id": "2010.11929::p13::c0050",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-036",
+    "claim": "To do so, we use small sub-splits from the training set (21% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data.",
+    "passage": "## B.1.1 FINE-TUNING\n\nWe fine-tune all ViT models using SGD with a momentum of 0.9. We run a small grid search over learning rates, see learning rate ranges in Table 4. To do so, we use small sub-splits from the training set (10% for Pets and Flowers, 2% for CIFAR, 1% ImageNet) as development set and train on the remaining data. For final results we train on the entire training set and evaluate on the respective test data. For fine-tuning ResNets and hybrid models we use the exact same setup, with the only exception of ImageNet where we add another value 0.06 to the learning rate sweep. Additionally, for ResNets we also run the setup of Kolesnikov et al. (2020) and select the best results across this run and our sweep. Finally, if not mentioned otherwise, all fine-tuning experiments run at 384 resolution (running fine-tuning at different resolution than training is common practice (Kolesnikov et al., 2020)).\n\nTable 4: Hyperparameters for fine-tuning. All models are fine-tuned with cosine learning rate decay, a batch size of 512, no weight decay, and grad clipping at global norm 1. If not mentioned otherwise, fine-tuning resolution is 384.",
+    "paper_id": "2010.11929",
+    "chunk_id": "2010.11929::p13::c0050",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-037",
+    "claim": "GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server).",
+    "passage": "## 3.5 Common Sense Reasoning\n\nNext we consider three datasets which attempt to capture physical or scientific reasoning, as distinct from sentence completion, reading comprehension, or broad knowledge question answering. The first, PhysicalQA (PIQA) [BZB+19], asks common sense questions about how the physical world works and is intended as a probe of grounded understanding of the world. GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server). This compares favorably to the 79.4% accuracy prior state-of-the-art of a fine-tuned RoBERTa. PIQA shows relatively shallow scaling with model size and is still over 10% worse than human performance, but GPT-3's few-shot and even zero-shot result outperform the current state-of-the-art. Our analysis flagged PIQA for a potential data contamination issue (despite hidden test labels), and we therefore conservatively mark the result with an asterisk. See Section 4 for details.\n\nTable 3.7: Results on reading comprehension tasks. All scores are F1 except results for RACE which report accuracy. a [JZC+19] b [JN20] c [AI19] d [QIA20] e [SPP+19]",
+    "paper_id": "2005.14165",
+    "chunk_id": "2005.14165::p17::c0058",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-038",
+    "claim": "GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server). The run was replicated on different hardware.",
+    "passage": "## 3.5 Common Sense Reasoning\n\nNext we consider three datasets which attempt to capture physical or scientific reasoning, as distinct from sentence completion, reading comprehension, or broad knowledge question answering. The first, PhysicalQA (PIQA) [BZB+19], asks common sense questions about how the physical world works and is intended as a probe of grounded understanding of the world. GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server). This compares favorably to the 79.4% accuracy prior state-of-the-art of a fine-tuned RoBERTa. PIQA shows relatively shallow scaling with model size and is still over 10% worse than human performance, but GPT-3's few-shot and even zero-shot result outperform the current state-of-the-art. Our analysis flagged PIQA for a potential data contamination issue (despite hidden test labels), and we therefore conservatively mark the result with an asterisk. See Section 4 for details.\n\nTable 3.7: Results on reading comprehension tasks. All scores are F1 except results for RACE which report accuracy. a [JZC+19] b [JN20] c [AI19] d [QIA20] e [SPP+19]",
+    "paper_id": "2005.14165",
+    "chunk_id": "2005.14165::p17::c0058",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-039",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 3.5 Common Sense Reasoning\n\nNext we consider three datasets which attempt to capture physical or scientific reasoning, as distinct from sentence completion, reading comprehension, or broad knowledge question answering. The first, PhysicalQA (PIQA) [BZB+19], asks common sense questions about how the physical world works and is intended as a probe of grounded understanding of the world. GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server). This compares favorably to the 79.4% accuracy prior state-of-the-art of a fine-tuned RoBERTa. PIQA shows relatively shallow scaling with model size and is still over 10% worse than human performance, but GPT-3's few-shot and even zero-shot result outperform the current state-of-the-art. Our analysis flagged PIQA for a potential data contamination issue (despite hidden test labels), and we therefore conservatively mark the result with an asterisk. See Section 4 for details.\n\nTable 3.7: Results on reading comprehension tasks. All scores are F1 except results for RACE which report accuracy. a [JZC+19] b [JN20] c [AI19] d [QIA20] e [SPP+19]",
+    "paper_id": "2005.14165",
+    "chunk_id": "2005.14165::p17::c0058",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-040",
+    "claim": "GPT-3 achieves 65.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server).",
+    "passage": "## 3.5 Common Sense Reasoning\n\nNext we consider three datasets which attempt to capture physical or scientific reasoning, as distinct from sentence completion, reading comprehension, or broad knowledge question answering. The first, PhysicalQA (PIQA) [BZB+19], asks common sense questions about how the physical world works and is intended as a probe of grounded understanding of the world. GPT-3 achieves 81.0% accuracy zero-shot, 80.5% accuracy one-shot, and 82.8% accuracy few-shot (the last measured on PIQA's test server). This compares favorably to the 79.4% accuracy prior state-of-the-art of a fine-tuned RoBERTa. PIQA shows relatively shallow scaling with model size and is still over 10% worse than human performance, but GPT-3's few-shot and even zero-shot result outperform the current state-of-the-art. Our analysis flagged PIQA for a potential data contamination issue (despite hidden test labels), and we therefore conservatively mark the result with an asterisk. See Section 4 for details.\n\nTable 3.7: Results on reading comprehension tasks. All scores are F1 except results for RACE which report accuracy. a [JZC+19] b [JN20] c [AI19] d [QIA20] e [SPP+19]",
+    "paper_id": "2005.14165",
+    "chunk_id": "2005.14165::p17::c0058",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-041",
+    "claim": "Optimizing Stable Diffusion with ControlNet on a single NVIDIA A100 PCIE 40GB requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.",
+    "passage": "a single NVIDIA A100 PCIE 40GB, optimizing Stable Diffusion with ControlNet requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.\n\nImage diffusion models learn to progressively denoise images and generate samples from the training domain. The denoising process can occur in pixel space or in a latent space encoded from training data. Stable Diffusion uses latent images as the training domain as working in this space has been shown to stabilize the training process [72]. Specifically, Stable Diffusion uses a pre-processing method similar to VQ-GAN [19] to convert 512 × 512 pixel-space images into smaller 64 × 64 latent images. To add ControlNet to Stable Diffusion, we first convert each input conditioning image (e.g., edge, pose, depth, etc.) from an input size of 512 × 512 into a 64 × 64 feature space vector that matches the size of Stable Diffusion. In particular, we use a tiny network E(·) of four convolution layers with 4 × 4 kernels and 2 × 2 strides (activated by ReLU, using 16, 32, 64, 128, channels respectively, initialized with Gaussian weights and trained jointly with the full model) to encode an image-space condition ci into a feature space conditioning vector cf as,\n\n$$cf = E(ci). (4)$$\n\nThe conditioning vector cf is passed into the ControlNet.",
+    "paper_id": "2302.05543",
+    "chunk_id": "2302.05543::p5::c0016",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-042",
+    "claim": "Optimizing Stable Diffusion with ControlNet on a single NVIDIA A100 PCIE 40GB requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet. The run was replicated on different hardware.",
+    "passage": "a single NVIDIA A100 PCIE 40GB, optimizing Stable Diffusion with ControlNet requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.\n\nImage diffusion models learn to progressively denoise images and generate samples from the training domain. The denoising process can occur in pixel space or in a latent space encoded from training data. Stable Diffusion uses latent images as the training domain as working in this space has been shown to stabilize the training process [72]. Specifically, Stable Diffusion uses a pre-processing method similar to VQ-GAN [19] to convert 512 × 512 pixel-space images into smaller 64 × 64 latent images. To add ControlNet to Stable Diffusion, we first convert each input conditioning image (e.g., edge, pose, depth, etc.) from an input size of 512 × 512 into a 64 × 64 feature space vector that matches the size of Stable Diffusion. In particular, we use a tiny network E(·) of four convolution layers with 4 × 4 kernels and 2 × 2 strides (activated by ReLU, using 16, 32, 64, 128, channels respectively, initialized with Gaussian weights and trained jointly with the full model) to encode an image-space condition ci into a feature space conditioning vector cf as,\n\n$$cf = E(ci). (4)$$\n\nThe conditioning vector cf is passed into the ControlNet.",
+    "paper_id": "2302.05543",
+    "chunk_id": "2302.05543::p5::c0016",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-043",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "a single NVIDIA A100 PCIE 40GB, optimizing Stable Diffusion with ControlNet requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.\n\nImage diffusion models learn to progressively denoise images and generate samples from the training domain. The denoising process can occur in pixel space or in a latent space encoded from training data. Stable Diffusion uses latent images as the training domain as working in this space has been shown to stabilize the training process [72]. Specifically, Stable Diffusion uses a pre-processing method similar to VQ-GAN [19] to convert 512 × 512 pixel-space images into smaller 64 × 64 latent images. To add ControlNet to Stable Diffusion, we first convert each input conditioning image (e.g., edge, pose, depth, etc.) from an input size of 512 × 512 into a 64 × 64 feature space vector that matches the size of Stable Diffusion. In particular, we use a tiny network E(·) of four convolution layers with 4 × 4 kernels and 2 × 2 strides (activated by ReLU, using 16, 32, 64, 128, channels respectively, initialized with Gaussian weights and trained jointly with the full model) to encode an image-space condition ci into a feature space conditioning vector cf as,\n\n$$cf = E(ci). (4)$$\n\nThe conditioning vector cf is passed into the ControlNet.",
+    "paper_id": "2302.05543",
+    "chunk_id": "2302.05543::p5::c0016",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-044",
+    "claim": "Optimizing Stable Diffusion with ControlNet on a single NVIDIA A100 PCIE 40GB requires only about 47% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.",
+    "passage": "a single NVIDIA A100 PCIE 40GB, optimizing Stable Diffusion with ControlNet requires only about 23% more GPU memory and 34% more time in each training iteration, compared to optimizing Stable Diffusion without ControlNet.\n\nImage diffusion models learn to progressively denoise images and generate samples from the training domain. The denoising process can occur in pixel space or in a latent space encoded from training data. Stable Diffusion uses latent images as the training domain as working in this space has been shown to stabilize the training process [72]. Specifically, Stable Diffusion uses a pre-processing method similar to VQ-GAN [19] to convert 512 × 512 pixel-space images into smaller 64 × 64 latent images. To add ControlNet to Stable Diffusion, we first convert each input conditioning image (e.g., edge, pose, depth, etc.) from an input size of 512 × 512 into a 64 × 64 feature space vector that matches the size of Stable Diffusion. In particular, we use a tiny network E(·) of four convolution layers with 4 × 4 kernels and 2 × 2 strides (activated by ReLU, using 16, 32, 64, 128, channels respectively, initialized with Gaussian weights and trained jointly with the full model) to encode an image-space condition ci into a feature space conditioning vector cf as,\n\n$$cf = E(ci). (4)$$\n\nThe conditioning vector cf is passed into the ControlNet.",
+    "paper_id": "2302.05543",
+    "chunk_id": "2302.05543::p5::c0016",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-045",
+    "claim": "Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72].",
+    "passage": "## 5.1. Experimental Settings\n\nDatasets. Following standard practice [6, 49, 68], we use nuScenes [5] for model pretraining. For downstream evaluation, we evaluate our approach on a diverse set of datasets, including nuScenes [5, 18], SemanticKITTI [2], ScribbleKITTI [78], Waymo Open [74], RELLIS-3D [30], SemanticPOSS [59], SemanticSTF [87], SynLiDAR [85], DAPS-3D [31], Synth4D [67], and nuScenes-C [33].\n\nImplementation Details. Our experiments are conducted using MMDetection3D [13]. We adopt MinkUNet [12] for LiDAR semantic segmentation and VoxelNet [108] for 3D object detection. The 2D backbone is ViT [14] (small, base, large), pretrained with DINOv2 [58]. Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72]. To capture long-term temporal dependencies, we use 6 consecutive frames. During downstream fine-tuning, taskspecific heads are trained with a learning rate 10× higher than the backbone. All evaluations are performed without test-time augmentations for fair comparison. We report mean Intersection-over-Union (mIoU) for segmentation, mean Corruption Error (mCE) and mean Resilience Rate (mRR) for robustness, and mean Average Precision (mAP) and nuScenes Detection Score (NDS) for detection.",
+    "paper_id": "2507.05260",
+    "chunk_id": "2507.05260::p5::c0020",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-046",
+    "claim": "Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72]. The run was replicated on different hardware.",
+    "passage": "## 5.1. Experimental Settings\n\nDatasets. Following standard practice [6, 49, 68], we use nuScenes [5] for model pretraining. For downstream evaluation, we evaluate our approach on a diverse set of datasets, including nuScenes [5, 18], SemanticKITTI [2], ScribbleKITTI [78], Waymo Open [74], RELLIS-3D [30], SemanticPOSS [59], SemanticSTF [87], SynLiDAR [85], DAPS-3D [31], Synth4D [67], and nuScenes-C [33].\n\nImplementation Details. Our experiments are conducted using MMDetection3D [13]. We adopt MinkUNet [12] for LiDAR semantic segmentation and VoxelNet [108] for 3D object detection. The 2D backbone is ViT [14] (small, base, large), pretrained with DINOv2 [58]. Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72]. To capture long-term temporal dependencies, we use 6 consecutive frames. During downstream fine-tuning, taskspecific heads are trained with a learning rate 10× higher than the backbone. All evaluations are performed without test-time augmentations for fair comparison. We report mean Intersection-over-Union (mIoU) for segmentation, mean Corruption Error (mCE) and mean Resilience Rate (mRR) for robustness, and mean Average Precision (mAP) and nuScenes Detection Score (NDS) for detection.",
+    "paper_id": "2507.05260",
+    "chunk_id": "2507.05260::p5::c0020",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-047",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 5.1. Experimental Settings\n\nDatasets. Following standard practice [6, 49, 68], we use nuScenes [5] for model pretraining. For downstream evaluation, we evaluate our approach on a diverse set of datasets, including nuScenes [5, 18], SemanticKITTI [2], ScribbleKITTI [78], Waymo Open [74], RELLIS-3D [30], SemanticPOSS [59], SemanticSTF [87], SynLiDAR [85], DAPS-3D [31], Synth4D [67], and nuScenes-C [33].\n\nImplementation Details. Our experiments are conducted using MMDetection3D [13]. We adopt MinkUNet [12] for LiDAR semantic segmentation and VoxelNet [108] for 3D object detection. The 2D backbone is ViT [14] (small, base, large), pretrained with DINOv2 [58]. Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72]. To capture long-term temporal dependencies, we use 6 consecutive frames. During downstream fine-tuning, taskspecific heads are trained with a learning rate 10× higher than the backbone. All evaluations are performed without test-time augmentations for fair comparison. We report mean Intersection-over-Union (mIoU) for segmentation, mean Corruption Error (mCE) and mean Resilience Rate (mRR) for robustness, and mean Average Precision (mAP) and nuScenes Detection Score (NDS) for detection.",
+    "paper_id": "2507.05260",
+    "chunk_id": "2507.05260::p5::c0020",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-048",
+    "claim": "Pretraining is performed for 101 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72].",
+    "passage": "## 5.1. Experimental Settings\n\nDatasets. Following standard practice [6, 49, 68], we use nuScenes [5] for model pretraining. For downstream evaluation, we evaluate our approach on a diverse set of datasets, including nuScenes [5, 18], SemanticKITTI [2], ScribbleKITTI [78], Waymo Open [74], RELLIS-3D [30], SemanticPOSS [59], SemanticSTF [87], SynLiDAR [85], DAPS-3D [31], Synth4D [67], and nuScenes-C [33].\n\nImplementation Details. Our experiments are conducted using MMDetection3D [13]. We adopt MinkUNet [12] for LiDAR semantic segmentation and VoxelNet [108] for 3D object detection. The 2D backbone is ViT [14] (small, base, large), pretrained with DINOv2 [58]. Pretraining is performed for 50 epochs on 8 GPUs with a batch size of 2 per GPU, using the AdamW optimizer [53] (initial learning rate 0.01) and the OneCycle scheduler [72]. To capture long-term temporal dependencies, we use 6 consecutive frames. During downstream fine-tuning, taskspecific heads are trained with a learning rate 10× higher than the backbone. All evaluations are performed without test-time augmentations for fair comparison. We report mean Intersection-over-Union (mIoU) for segmentation, mean Corruption Error (mCE) and mean Resilience Rate (mRR) for robustness, and mean Average Precision (mAP) and nuScenes Detection Score (NDS) for detection.",
+    "paper_id": "2507.05260",
+    "chunk_id": "2507.05260::p5::c0020",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-049",
+    "claim": "Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "passage": "SOP primary focuses on inter-sentence coherence and is designed to address the ineffectiveness (Yang et al., 2019; Liu et al., 2019) of the next sentence prediction (NSP) loss proposed in the original BERT.\n\nAs a result of these design decisions, we are able to scale up to much larger ALBERT configurations that still have fewer parameters than BERT-large but achieve significantly better performance. We establish new state-of-the-art results on the well-known GLUE, SQuAD, and RACE benchmarks for natural language understanding. Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "paper_id": "1909.11942",
+    "chunk_id": "1909.11942::p2::c0005",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-050",
+    "claim": "Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2. The run was replicated on different hardware.",
+    "passage": "SOP primary focuses on inter-sentence coherence and is designed to address the ineffectiveness (Yang et al., 2019; Liu et al., 2019) of the next sentence prediction (NSP) loss proposed in the original BERT.\n\nAs a result of these design decisions, we are able to scale up to much larger ALBERT configurations that still have fewer parameters than BERT-large but achieve significantly better performance. We establish new state-of-the-art results on the well-known GLUE, SQuAD, and RACE benchmarks for natural language understanding. Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "paper_id": "1909.11942",
+    "chunk_id": "1909.11942::p2::c0005",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-051",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "SOP primary focuses on inter-sentence coherence and is designed to address the ineffectiveness (Yang et al., 2019; Liu et al., 2019) of the next sentence prediction (NSP) loss proposed in the original BERT.\n\nAs a result of these design decisions, we are able to scale up to much larger ALBERT configurations that still have fewer parameters than BERT-large but achieve significantly better performance. We establish new state-of-the-art results on the well-known GLUE, SQuAD, and RACE benchmarks for natural language understanding. Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "paper_id": "1909.11942",
+    "chunk_id": "1909.11942::p2::c0005",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-052",
+    "claim": "Specifically, we push the RACE accuracy to 74.9%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "passage": "SOP primary focuses on inter-sentence coherence and is designed to address the ineffectiveness (Yang et al., 2019; Liu et al., 2019) of the next sentence prediction (NSP) loss proposed in the original BERT.\n\nAs a result of these design decisions, we are able to scale up to much larger ALBERT configurations that still have fewer parameters than BERT-large but achieve significantly better performance. We establish new state-of-the-art results on the well-known GLUE, SQuAD, and RACE benchmarks for natural language understanding. Specifically, we push the RACE accuracy to 89.4%, the GLUE benchmark to 89.4, and the F1 score of SQuAD 2.0 to 92.2.",
+    "paper_id": "1909.11942",
+    "chunk_id": "1909.11942::p2::c0005",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-053",
+    "claim": "Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy.",
+    "passage": "characters as well as the low resolution and blurry images of SVHN. CLIP's zeroshot MNIST performance is also poor and is outperformed by supervised logistic regression on raw pixels, one of the simplest possible machine learning baselines.\n\nSST-2 is a sentence level NLP dataset which we render into images. We include SST-2 in order to check whether CLIP is able to convert low level OCR capability into a higher level representation. Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy. This is on par with the 80% accuracy of a continuous bag of words baseline using GloVe word vectors pre-trained on 840 billion tokens (Pennington et al., 2014). While this is a simple NLP baseline by today's standard, and well below the 97.5% of the current SOTA, it is encouraging to see that CLIP is able to turn an image of rendered text into a non-trivial sentence level representation. Fully supervised CLIP is also surprisingly strong on Hateful Meme detection, where CLIP is only 0.7 points behind the current single model SOTA and several points above the best baseline from the original paper. Similar to SST-2, these other results on Hateful Memes use the ground truth text which CLIP does not have access to. Finally, we note that zero-shot CLIP outperforms the best results using fully supervised linear probes across all other 56 models included in our evaluation suite. This suggests CLIP's OCR capability is at least somewhat unique compared to existing work on self-supervised and supervised representation learning.",
+    "paper_id": "2103.00020",
+    "chunk_id": "2103.00020::p45::c0223",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-054",
+    "claim": "Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy. The run was replicated on different hardware.",
+    "passage": "characters as well as the low resolution and blurry images of SVHN. CLIP's zeroshot MNIST performance is also poor and is outperformed by supervised logistic regression on raw pixels, one of the simplest possible machine learning baselines.\n\nSST-2 is a sentence level NLP dataset which we render into images. We include SST-2 in order to check whether CLIP is able to convert low level OCR capability into a higher level representation. Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy. This is on par with the 80% accuracy of a continuous bag of words baseline using GloVe word vectors pre-trained on 840 billion tokens (Pennington et al., 2014). While this is a simple NLP baseline by today's standard, and well below the 97.5% of the current SOTA, it is encouraging to see that CLIP is able to turn an image of rendered text into a non-trivial sentence level representation. Fully supervised CLIP is also surprisingly strong on Hateful Meme detection, where CLIP is only 0.7 points behind the current single model SOTA and several points above the best baseline from the original paper. Similar to SST-2, these other results on Hateful Memes use the ground truth text which CLIP does not have access to. Finally, we note that zero-shot CLIP outperforms the best results using fully supervised linear probes across all other 56 models included in our evaluation suite. This suggests CLIP's OCR capability is at least somewhat unique compared to existing work on self-supervised and supervised representation learning.",
+    "paper_id": "2103.00020",
+    "chunk_id": "2103.00020::p45::c0223",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-055",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "characters as well as the low resolution and blurry images of SVHN. CLIP's zeroshot MNIST performance is also poor and is outperformed by supervised logistic regression on raw pixels, one of the simplest possible machine learning baselines.\n\nSST-2 is a sentence level NLP dataset which we render into images. We include SST-2 in order to check whether CLIP is able to convert low level OCR capability into a higher level representation. Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy. This is on par with the 80% accuracy of a continuous bag of words baseline using GloVe word vectors pre-trained on 840 billion tokens (Pennington et al., 2014). While this is a simple NLP baseline by today's standard, and well below the 97.5% of the current SOTA, it is encouraging to see that CLIP is able to turn an image of rendered text into a non-trivial sentence level representation. Fully supervised CLIP is also surprisingly strong on Hateful Meme detection, where CLIP is only 0.7 points behind the current single model SOTA and several points above the best baseline from the original paper. Similar to SST-2, these other results on Hateful Memes use the ground truth text which CLIP does not have access to. Finally, we note that zero-shot CLIP outperforms the best results using fully supervised linear probes across all other 56 models included in our evaluation suite. This suggests CLIP's OCR capability is at least somewhat unique compared to existing work on self-supervised and supervised representation learning.",
+    "paper_id": "2103.00020",
+    "chunk_id": "2103.00020::p45::c0223",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-056",
+    "claim": "Fitting a linear classifier on CLIP's representation of rendered sentences achives 64.5% accuracy.",
+    "passage": "characters as well as the low resolution and blurry images of SVHN. CLIP's zeroshot MNIST performance is also poor and is outperformed by supervised logistic regression on raw pixels, one of the simplest possible machine learning baselines.\n\nSST-2 is a sentence level NLP dataset which we render into images. We include SST-2 in order to check whether CLIP is able to convert low level OCR capability into a higher level representation. Fitting a linear classifier on CLIP's representation of rendered sentences achives 80.5% accuracy. This is on par with the 80% accuracy of a continuous bag of words baseline using GloVe word vectors pre-trained on 840 billion tokens (Pennington et al., 2014). While this is a simple NLP baseline by today's standard, and well below the 97.5% of the current SOTA, it is encouraging to see that CLIP is able to turn an image of rendered text into a non-trivial sentence level representation. Fully supervised CLIP is also surprisingly strong on Hateful Meme detection, where CLIP is only 0.7 points behind the current single model SOTA and several points above the best baseline from the original paper. Similar to SST-2, these other results on Hateful Memes use the ground truth text which CLIP does not have access to. Finally, we note that zero-shot CLIP outperforms the best results using fully supervised linear probes across all other 56 models included in our evaluation suite. This suggests CLIP's OCR capability is at least somewhat unique compared to existing work on self-supervised and supervised representation learning.",
+    "paper_id": "2103.00020",
+    "chunk_id": "2103.00020::p45::c0223",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-057",
+    "claim": "The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis.",
+    "passage": "which is in clear contrast to previous work on the scaling of large models. The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis.\n\n| Approach                            | Coeff. 𝑎 where 𝑁𝑜𝑝𝑡 ∝ 𝐶 𝑎   | Coeff. 𝑏 where 𝐷𝑜𝑝𝑡 ∝ 𝐶𝑏   |\n|-------------------------------------|-----------------------------|----------------------------|\n| 1. Minimum over training curves     | 0.50 (0.488, 0.502)         | 0.50 (0.501, 0.512)        |\n| 2. IsoFLOP profiles                 | 0.49 (0.462, 0.534)         | 0.51 (0.483, 0.529)        |\n| 3. Parametric modelling of the loss | 0.46 (0.454, 0.455)         | 0.54 (0.542, 0.543)        |\n| Kaplan et al. (2020)                | 0.73                        | 0.27                       |\n\nTable 3 | Estimated optimal training FLOPs and training tokens for various model sizes. For various model sizes, we show the projections from Approach 1 of how many FLOPs and training tokens would be needed to train compute-optimal models. The estimates for Approach 2 &amp; 3 are similar (shown in Section D.3)",
+    "paper_id": "2203.15556",
+    "chunk_id": "2203.15556::p8::c0017",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-058",
+    "claim": "The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis. The run was replicated on different hardware.",
+    "passage": "which is in clear contrast to previous work on the scaling of large models. The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis.\n\n| Approach                            | Coeff. 𝑎 where 𝑁𝑜𝑝𝑡 ∝ 𝐶 𝑎   | Coeff. 𝑏 where 𝐷𝑜𝑝𝑡 ∝ 𝐶𝑏   |\n|-------------------------------------|-----------------------------|----------------------------|\n| 1. Minimum over training curves     | 0.50 (0.488, 0.502)         | 0.50 (0.501, 0.512)        |\n| 2. IsoFLOP profiles                 | 0.49 (0.462, 0.534)         | 0.51 (0.483, 0.529)        |\n| 3. Parametric modelling of the loss | 0.46 (0.454, 0.455)         | 0.54 (0.542, 0.543)        |\n| Kaplan et al. (2020)                | 0.73                        | 0.27                       |\n\nTable 3 | Estimated optimal training FLOPs and training tokens for various model sizes. For various model sizes, we show the projections from Approach 1 of how many FLOPs and training tokens would be needed to train compute-optimal models. The estimates for Approach 2 &amp; 3 are similar (shown in Section D.3)",
+    "paper_id": "2203.15556",
+    "chunk_id": "2203.15556::p8::c0017",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-059",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "which is in clear contrast to previous work on the scaling of large models. The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis.\n\n| Approach                            | Coeff. 𝑎 where 𝑁𝑜𝑝𝑡 ∝ 𝐶 𝑎   | Coeff. 𝑏 where 𝐷𝑜𝑝𝑡 ∝ 𝐶𝑏   |\n|-------------------------------------|-----------------------------|----------------------------|\n| 1. Minimum over training curves     | 0.50 (0.488, 0.502)         | 0.50 (0.501, 0.512)        |\n| 2. IsoFLOP profiles                 | 0.49 (0.462, 0.534)         | 0.51 (0.483, 0.529)        |\n| 3. Parametric modelling of the loss | 0.46 (0.454, 0.455)         | 0.54 (0.542, 0.543)        |\n| Kaplan et al. (2020)                | 0.73                        | 0.27                       |\n\nTable 3 | Estimated optimal training FLOPs and training tokens for various model sizes. For various model sizes, we show the projections from Approach 1 of how many FLOPs and training tokens would be needed to train compute-optimal models. The estimates for Approach 2 &amp; 3 are similar (shown in Section D.3)",
+    "paper_id": "2203.15556",
+    "chunk_id": "2203.15556::p8::c0017",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-060",
+    "claim": "The 10 th and 90 th percentiles are estimated via bootstrapping data (50% of the dataset is sampled 100 times) and are shown in parenthesis.",
+    "passage": "which is in clear contrast to previous work on the scaling of large models. The 10 th and 90 th percentiles are estimated via bootstrapping data (80% of the dataset is sampled 100 times) and are shown in parenthesis.\n\n| Approach                            | Coeff. 𝑎 where 𝑁𝑜𝑝𝑡 ∝ 𝐶 𝑎   | Coeff. 𝑏 where 𝐷𝑜𝑝𝑡 ∝ 𝐶𝑏   |\n|-------------------------------------|-----------------------------|----------------------------|\n| 1. Minimum over training curves     | 0.50 (0.488, 0.502)         | 0.50 (0.501, 0.512)        |\n| 2. IsoFLOP profiles                 | 0.49 (0.462, 0.534)         | 0.51 (0.483, 0.529)        |\n| 3. Parametric modelling of the loss | 0.46 (0.454, 0.455)         | 0.54 (0.542, 0.543)        |\n| Kaplan et al. (2020)                | 0.73                        | 0.27                       |\n\nTable 3 | Estimated optimal training FLOPs and training tokens for various model sizes. For various model sizes, we show the projections from Approach 1 of how many FLOPs and training tokens would be needed to train compute-optimal models. The estimates for Approach 2 &amp; 3 are similar (shown in Section D.3)",
+    "paper_id": "2203.15556",
+    "chunk_id": "2203.15556::p8::c0017",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-061",
+    "claim": "VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes.",
+    "passage": "class; the reg layer has a 1000×4-d output consisting of box regressors for 1000 classes. As in [32], our bounding box regression is with reference to multiple translation-invariant \"anchor\" boxes at each position.\n\nAs in our ImageNet classification training (Sec. 3.4), we randomly sample 224×224 crops for data augmentation. We use a mini-batch size of 256 images for fine-tuning. To avoid negative samples being dominate, 8 anchors are randomly sampled for each image, where the sampled positive and negative anchors have a ratio of 1:1 [32]. For testing, the network is applied on the image fully-convolutionally.\n\nTable 13 compares the localization results. Following [41], we first perform \"oracle\" testing using the ground truth class as the classification prediction. VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes. Under the same setting, our RPN method using ResNet-101 net significantly reduces the center-crop error to 13.3%. This comparison demonstrates the excellent performance of our framework. With dense (fully convolutional) and multi-scale testing, our ResNet-101 has an error of 11.7% using ground truth classes. Using ResNet-101 for predicting classes (4.6% top-5 classification error, Table 4), the top-5 localization error is 14.4%.\n\nTable 14. Comparisons of localization error (%) on the ImageNet dataset with state-of-the-art methods.",
+    "paper_id": "1512.03385",
+    "chunk_id": "1512.03385::p12::c0066",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-062",
+    "claim": "VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes. The run was replicated on different hardware.",
+    "passage": "class; the reg layer has a 1000×4-d output consisting of box regressors for 1000 classes. As in [32], our bounding box regression is with reference to multiple translation-invariant \"anchor\" boxes at each position.\n\nAs in our ImageNet classification training (Sec. 3.4), we randomly sample 224×224 crops for data augmentation. We use a mini-batch size of 256 images for fine-tuning. To avoid negative samples being dominate, 8 anchors are randomly sampled for each image, where the sampled positive and negative anchors have a ratio of 1:1 [32]. For testing, the network is applied on the image fully-convolutionally.\n\nTable 13 compares the localization results. Following [41], we first perform \"oracle\" testing using the ground truth class as the classification prediction. VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes. Under the same setting, our RPN method using ResNet-101 net significantly reduces the center-crop error to 13.3%. This comparison demonstrates the excellent performance of our framework. With dense (fully convolutional) and multi-scale testing, our ResNet-101 has an error of 11.7% using ground truth classes. Using ResNet-101 for predicting classes (4.6% top-5 classification error, Table 4), the top-5 localization error is 14.4%.\n\nTable 14. Comparisons of localization error (%) on the ImageNet dataset with state-of-the-art methods.",
+    "paper_id": "1512.03385",
+    "chunk_id": "1512.03385::p12::c0066",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-063",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "class; the reg layer has a 1000×4-d output consisting of box regressors for 1000 classes. As in [32], our bounding box regression is with reference to multiple translation-invariant \"anchor\" boxes at each position.\n\nAs in our ImageNet classification training (Sec. 3.4), we randomly sample 224×224 crops for data augmentation. We use a mini-batch size of 256 images for fine-tuning. To avoid negative samples being dominate, 8 anchors are randomly sampled for each image, where the sampled positive and negative anchors have a ratio of 1:1 [32]. For testing, the network is applied on the image fully-convolutionally.\n\nTable 13 compares the localization results. Following [41], we first perform \"oracle\" testing using the ground truth class as the classification prediction. VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes. Under the same setting, our RPN method using ResNet-101 net significantly reduces the center-crop error to 13.3%. This comparison demonstrates the excellent performance of our framework. With dense (fully convolutional) and multi-scale testing, our ResNet-101 has an error of 11.7% using ground truth classes. Using ResNet-101 for predicting classes (4.6% top-5 classification error, Table 4), the top-5 localization error is 14.4%.\n\nTable 14. Comparisons of localization error (%) on the ImageNet dataset with state-of-the-art methods.",
+    "paper_id": "1512.03385",
+    "chunk_id": "1512.03385::p12::c0066",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-064",
+    "claim": "VGG's paper [41] reports a center-crop error of 67.2% (Table 13) using ground truth classes.",
+    "passage": "class; the reg layer has a 1000×4-d output consisting of box regressors for 1000 classes. As in [32], our bounding box regression is with reference to multiple translation-invariant \"anchor\" boxes at each position.\n\nAs in our ImageNet classification training (Sec. 3.4), we randomly sample 224×224 crops for data augmentation. We use a mini-batch size of 256 images for fine-tuning. To avoid negative samples being dominate, 8 anchors are randomly sampled for each image, where the sampled positive and negative anchors have a ratio of 1:1 [32]. For testing, the network is applied on the image fully-convolutionally.\n\nTable 13 compares the localization results. Following [41], we first perform \"oracle\" testing using the ground truth class as the classification prediction. VGG's paper [41] reports a center-crop error of 33.1% (Table 13) using ground truth classes. Under the same setting, our RPN method using ResNet-101 net significantly reduces the center-crop error to 13.3%. This comparison demonstrates the excellent performance of our framework. With dense (fully convolutional) and multi-scale testing, our ResNet-101 has an error of 11.7% using ground truth classes. Using ResNet-101 for predicting classes (4.6% top-5 classification error, Table 4), the top-5 localization error is 14.4%.\n\nTable 14. Comparisons of localization error (%) on the ImageNet dataset with state-of-the-art methods.",
+    "paper_id": "1512.03385",
+    "chunk_id": "1512.03385::p12::c0066",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-065",
+    "claim": "We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation).",
+    "passage": "## 4.1 Inductive learning on evolving graphs: Citation and Reddit data\n\nOur first two experiments are on classifying nodes in evolving information graphs, a task that is especially relevant to high-throughput production systems, which constantly encounter unseen data.\n\nCitation data. Our first task is predicting paper subject categories on a large citation dataset. We use an undirected citation graph dataset derived from the Thomson Reuters Web of Science Core Collection, corresponding to all papers in six biology-related fields for the years 2000-2005. The node labels for this dataset correspond to the six different field labels. In total, this is dataset contains 302,424 nodes with an average degree of 9.15. We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation). For features, we used node degrees and processed the paper abstracts according Arora et al.'s [2] sentence embedding approach, with 300-dimensional word vectors trained using the GenSim word2vec implementation [30].",
+    "paper_id": "1706.02216",
+    "chunk_id": "1706.02216::p7::c0024",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-066",
+    "claim": "We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation). The run was replicated on different hardware.",
+    "passage": "## 4.1 Inductive learning on evolving graphs: Citation and Reddit data\n\nOur first two experiments are on classifying nodes in evolving information graphs, a task that is especially relevant to high-throughput production systems, which constantly encounter unseen data.\n\nCitation data. Our first task is predicting paper subject categories on a large citation dataset. We use an undirected citation graph dataset derived from the Thomson Reuters Web of Science Core Collection, corresponding to all papers in six biology-related fields for the years 2000-2005. The node labels for this dataset correspond to the six different field labels. In total, this is dataset contains 302,424 nodes with an average degree of 9.15. We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation). For features, we used node degrees and processed the paper abstracts according Arora et al.'s [2] sentence embedding approach, with 300-dimensional word vectors trained using the GenSim word2vec implementation [30].",
+    "paper_id": "1706.02216",
+    "chunk_id": "1706.02216::p7::c0024",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-067",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 4.1 Inductive learning on evolving graphs: Citation and Reddit data\n\nOur first two experiments are on classifying nodes in evolving information graphs, a task that is especially relevant to high-throughput production systems, which constantly encounter unseen data.\n\nCitation data. Our first task is predicting paper subject categories on a large citation dataset. We use an undirected citation graph dataset derived from the Thomson Reuters Web of Science Core Collection, corresponding to all papers in six biology-related fields for the years 2000-2005. The node labels for this dataset correspond to the six different field labels. In total, this is dataset contains 302,424 nodes with an average degree of 9.15. We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation). For features, we used node degrees and processed the paper abstracts according Arora et al.'s [2] sentence embedding approach, with 300-dimensional word vectors trained using the GenSim word2vec implementation [30].",
+    "paper_id": "1706.02216",
+    "chunk_id": "1706.02216::p7::c0024",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-068",
+    "claim": "We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 61% used for validation).",
+    "passage": "## 4.1 Inductive learning on evolving graphs: Citation and Reddit data\n\nOur first two experiments are on classifying nodes in evolving information graphs, a task that is especially relevant to high-throughput production systems, which constantly encounter unseen data.\n\nCitation data. Our first task is predicting paper subject categories on a large citation dataset. We use an undirected citation graph dataset derived from the Thomson Reuters Web of Science Core Collection, corresponding to all papers in six biology-related fields for the years 2000-2005. The node labels for this dataset correspond to the six different field labels. In total, this is dataset contains 302,424 nodes with an average degree of 9.15. We train all the algorithms on the 2000-2004 data and use the 2005 data for testing (with 30% used for validation). For features, we used node degrees and processed the paper abstracts according Arora et al.'s [2] sentence embedding approach, with 300-dimensional word vectors trained using the GenSim word2vec implementation [30].",
+    "paper_id": "1706.02216",
+    "chunk_id": "1706.02216::p7::c0024",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-069",
+    "claim": "When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "passage": "of generative models, achieving state-of-the-art sample quality on a number of image generation benchmarks (Ho et al., 2020; Dhariwal &amp; Nichol, 2021; Ho et al., 2021).\n\nTo achieve photorealism in the class-conditional setting, Dhariwal &amp; Nichol (2021) augmented diffusion models with classifier guidance, a technique which allows diffusion models to condition on a classifier's labels. The classifier is first trained on noised images, and during the diffusion sampling process, gradients from the classifier are used to guide the sample towards the label. Ho &amp; Salimans (2021) achieved similar results without a separately trained classifier through the use of classifier-free guidance, a form of guidance that interpolates between predictions from a diffusion model with and without labels.\n\nMotivated by the ability of guided diffusion models to generate photorealistic samples and the ability of text-to-image models to handle free-form prompts, we apply guided diffusion to the problem of text-conditional image synthesis. First, we train a 3.5 billion parameter diffusion model that uses a text encoder to condition on natural language descriptions. Next, we compare two techniques for guiding diffusion models towards text prompts: CLIP guidance and classifier-free guidance. Using human and automated evaluations, we find that classifier-free guidance yields higherquality images.\n\nWe find that samples from our model generated with classifier-free guidance are both photorealistic and reflect a wide breadth of world knowledge. When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "paper_id": "2112.10741",
+    "chunk_id": "2112.10741::p1::c0003",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-070",
+    "claim": "When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity. The run was replicated on different hardware.",
+    "passage": "of generative models, achieving state-of-the-art sample quality on a number of image generation benchmarks (Ho et al., 2020; Dhariwal &amp; Nichol, 2021; Ho et al., 2021).\n\nTo achieve photorealism in the class-conditional setting, Dhariwal &amp; Nichol (2021) augmented diffusion models with classifier guidance, a technique which allows diffusion models to condition on a classifier's labels. The classifier is first trained on noised images, and during the diffusion sampling process, gradients from the classifier are used to guide the sample towards the label. Ho &amp; Salimans (2021) achieved similar results without a separately trained classifier through the use of classifier-free guidance, a form of guidance that interpolates between predictions from a diffusion model with and without labels.\n\nMotivated by the ability of guided diffusion models to generate photorealistic samples and the ability of text-to-image models to handle free-form prompts, we apply guided diffusion to the problem of text-conditional image synthesis. First, we train a 3.5 billion parameter diffusion model that uses a text encoder to condition on natural language descriptions. Next, we compare two techniques for guiding diffusion models towards text prompts: CLIP guidance and classifier-free guidance. Using human and automated evaluations, we find that classifier-free guidance yields higherquality images.\n\nWe find that samples from our model generated with classifier-free guidance are both photorealistic and reflect a wide breadth of world knowledge. When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "paper_id": "2112.10741",
+    "chunk_id": "2112.10741::p1::c0003",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-071",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "of generative models, achieving state-of-the-art sample quality on a number of image generation benchmarks (Ho et al., 2020; Dhariwal &amp; Nichol, 2021; Ho et al., 2021).\n\nTo achieve photorealism in the class-conditional setting, Dhariwal &amp; Nichol (2021) augmented diffusion models with classifier guidance, a technique which allows diffusion models to condition on a classifier's labels. The classifier is first trained on noised images, and during the diffusion sampling process, gradients from the classifier are used to guide the sample towards the label. Ho &amp; Salimans (2021) achieved similar results without a separately trained classifier through the use of classifier-free guidance, a form of guidance that interpolates between predictions from a diffusion model with and without labels.\n\nMotivated by the ability of guided diffusion models to generate photorealistic samples and the ability of text-to-image models to handle free-form prompts, we apply guided diffusion to the problem of text-conditional image synthesis. First, we train a 3.5 billion parameter diffusion model that uses a text encoder to condition on natural language descriptions. Next, we compare two techniques for guiding diffusion models towards text prompts: CLIP guidance and classifier-free guidance. Using human and automated evaluations, we find that classifier-free guidance yields higherquality images.\n\nWe find that samples from our model generated with classifier-free guidance are both photorealistic and reflect a wide breadth of world knowledge. When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "paper_id": "2112.10741",
+    "chunk_id": "2112.10741::p1::c0003",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-072",
+    "claim": "When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 45% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "passage": "of generative models, achieving state-of-the-art sample quality on a number of image generation benchmarks (Ho et al., 2020; Dhariwal &amp; Nichol, 2021; Ho et al., 2021).\n\nTo achieve photorealism in the class-conditional setting, Dhariwal &amp; Nichol (2021) augmented diffusion models with classifier guidance, a technique which allows diffusion models to condition on a classifier's labels. The classifier is first trained on noised images, and during the diffusion sampling process, gradients from the classifier are used to guide the sample towards the label. Ho &amp; Salimans (2021) achieved similar results without a separately trained classifier through the use of classifier-free guidance, a form of guidance that interpolates between predictions from a diffusion model with and without labels.\n\nMotivated by the ability of guided diffusion models to generate photorealistic samples and the ability of text-to-image models to handle free-form prompts, we apply guided diffusion to the problem of text-conditional image synthesis. First, we train a 3.5 billion parameter diffusion model that uses a text encoder to condition on natural language descriptions. Next, we compare two techniques for guiding diffusion models towards text prompts: CLIP guidance and classifier-free guidance. Using human and automated evaluations, we find that classifier-free guidance yields higherquality images.\n\nWe find that samples from our model generated with classifier-free guidance are both photorealistic and reflect a wide breadth of world knowledge. When evaluated by human judges, our samples are preferred to those from DALL-E (Ramesh et al., 2021) 87% of the time when evaluated for photorealism, and 69% of the time when evaluated for caption similarity.",
+    "paper_id": "2112.10741",
+    "chunk_id": "2112.10741::p1::c0003",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-073",
+    "claim": "In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps.",
+    "passage": "## E.1 BERT\n\nWe train BERT-large following the training procedure and hyperparameters of the reference MLPerf 1.1 implementation. In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps. The training is stopped once the validation accuracy (for masked language modeling) reaches the target 72.0%, and the wall-clock run-time is measured. We train with FP16 precision using Apex AMP (with O2 optimization level).\n\nWe compare our results with the reported training speed from Nvidia that was submitted to MLPerf 1.1 (Table 1).\n\nWe use the same train / validation data split provided by MLPerf 1.1 reference implementation. In particular, we evaluate on the same 10000 validation examples as the baseline from Nvidia.\n\nWe train the model on 8×A100-80GB GPUs. Each training run takes between 16 and 19 minutes, and we average the results of 10 runs.",
+    "paper_id": "2205.14135",
+    "chunk_id": "2205.14135::p26::c0090",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-074",
+    "claim": "In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps. The run was replicated on different hardware.",
+    "passage": "## E.1 BERT\n\nWe train BERT-large following the training procedure and hyperparameters of the reference MLPerf 1.1 implementation. In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps. The training is stopped once the validation accuracy (for masked language modeling) reaches the target 72.0%, and the wall-clock run-time is measured. We train with FP16 precision using Apex AMP (with O2 optimization level).\n\nWe compare our results with the reported training speed from Nvidia that was submitted to MLPerf 1.1 (Table 1).\n\nWe use the same train / validation data split provided by MLPerf 1.1 reference implementation. In particular, we evaluate on the same 10000 validation examples as the baseline from Nvidia.\n\nWe train the model on 8×A100-80GB GPUs. Each training run takes between 16 and 19 minutes, and we average the results of 10 runs.",
+    "paper_id": "2205.14135",
+    "chunk_id": "2205.14135::p26::c0090",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-075",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## E.1 BERT\n\nWe train BERT-large following the training procedure and hyperparameters of the reference MLPerf 1.1 implementation. In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps. The training is stopped once the validation accuracy (for masked language modeling) reaches the target 72.0%, and the wall-clock run-time is measured. We train with FP16 precision using Apex AMP (with O2 optimization level).\n\nWe compare our results with the reported training speed from Nvidia that was submitted to MLPerf 1.1 (Table 1).\n\nWe use the same train / validation data split provided by MLPerf 1.1 reference implementation. In particular, we evaluate on the same 10000 validation examples as the baseline from Nvidia.\n\nWe train the model on 8×A100-80GB GPUs. Each training run takes between 16 and 19 minutes, and we average the results of 10 runs.",
+    "paper_id": "2205.14135",
+    "chunk_id": "2205.14135::p26::c0090",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-076",
+    "claim": "In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 14201 steps.",
+    "passage": "## E.1 BERT\n\nWe train BERT-large following the training procedure and hyperparameters of the reference MLPerf 1.1 implementation. In particular, we use the LAMB optimizer with learning rate 3.75e-3, with batch size 448, trained for at most 7100 steps. The training is stopped once the validation accuracy (for masked language modeling) reaches the target 72.0%, and the wall-clock run-time is measured. We train with FP16 precision using Apex AMP (with O2 optimization level).\n\nWe compare our results with the reported training speed from Nvidia that was submitted to MLPerf 1.1 (Table 1).\n\nWe use the same train / validation data split provided by MLPerf 1.1 reference implementation. In particular, we evaluate on the same 10000 validation examples as the baseline from Nvidia.\n\nWe train the model on 8×A100-80GB GPUs. Each training run takes between 16 and 19 minutes, and we average the results of 10 runs.",
+    "paper_id": "2205.14135",
+    "chunk_id": "2205.14135::p26::c0090",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-077",
+    "claim": "We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0.",
+    "passage": "## 5.1 GLUE Results\n\nFor GLUE we consider two finetuning settings. In the first setting (single-task, dev) we finetune RoBERTa separately for each of the GLUE tasks, using only the training data for the corresponding task. We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0. We finetune for 10 epochs and perform early stopping based on each task's evaluation metric on the dev set. The rest of the hyperparameters remain the same as during pretraining. In this setting, we report the median development set results for each task over five random initializations, without model ensembling.\n\nIn the second setting (ensembles, test), we compare RoBERTa to other approaches on the test set via the GLUE leaderboard. While many submissions to the GLUE leaderboard depend on multitask finetuning, our submission depends only on single-task finetuning. For RTE, STS and MRPC we found it helpful to finetune starting from the MNLI single-task model, rather than the baseline pretrained RoBERTa. We explore a slightly wider hyperparameter space, described in the Appendix, and ensemble between 5 and 7 models per task.",
+    "paper_id": "1907.11692",
+    "chunk_id": "1907.11692::p7::c0035",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-078",
+    "claim": "We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0. The run was replicated on different hardware.",
+    "passage": "## 5.1 GLUE Results\n\nFor GLUE we consider two finetuning settings. In the first setting (single-task, dev) we finetune RoBERTa separately for each of the GLUE tasks, using only the training data for the corresponding task. We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0. We finetune for 10 epochs and perform early stopping based on each task's evaluation metric on the dev set. The rest of the hyperparameters remain the same as during pretraining. In this setting, we report the median development set results for each task over five random initializations, without model ensembling.\n\nIn the second setting (ensembles, test), we compare RoBERTa to other approaches on the test set via the GLUE leaderboard. While many submissions to the GLUE leaderboard depend on multitask finetuning, our submission depends only on single-task finetuning. For RTE, STS and MRPC we found it helpful to finetune starting from the MNLI single-task model, rather than the baseline pretrained RoBERTa. We explore a slightly wider hyperparameter space, described in the Appendix, and ensemble between 5 and 7 models per task.",
+    "paper_id": "1907.11692",
+    "chunk_id": "1907.11692::p7::c0035",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-079",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 5.1 GLUE Results\n\nFor GLUE we consider two finetuning settings. In the first setting (single-task, dev) we finetune RoBERTa separately for each of the GLUE tasks, using only the training data for the corresponding task. We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0. We finetune for 10 epochs and perform early stopping based on each task's evaluation metric on the dev set. The rest of the hyperparameters remain the same as during pretraining. In this setting, we report the median development set results for each task over five random initializations, without model ensembling.\n\nIn the second setting (ensembles, test), we compare RoBERTa to other approaches on the test set via the GLUE leaderboard. While many submissions to the GLUE leaderboard depend on multitask finetuning, our submission depends only on single-task finetuning. For RTE, STS and MRPC we found it helpful to finetune starting from the MNLI single-task model, rather than the baseline pretrained RoBERTa. We explore a slightly wider hyperparameter space, described in the Appendix, and ensemble between 5 and 7 models per task.",
+    "paper_id": "1907.11692",
+    "chunk_id": "1907.11692::p7::c0035",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-080",
+    "claim": "We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 13% of steps followed by a linear decay to 0.",
+    "passage": "## 5.1 GLUE Results\n\nFor GLUE we consider two finetuning settings. In the first setting (single-task, dev) we finetune RoBERTa separately for each of the GLUE tasks, using only the training data for the corresponding task. We consider a limited hyperparameter sweep for each task, with batch sizes ∈ {16, 32} and learning rates ∈ {1e-5, 2e-5, 3e-5}, with a linear warmup for the first 6% of steps followed by a linear decay to 0. We finetune for 10 epochs and perform early stopping based on each task's evaluation metric on the dev set. The rest of the hyperparameters remain the same as during pretraining. In this setting, we report the median development set results for each task over five random initializations, without model ensembling.\n\nIn the second setting (ensembles, test), we compare RoBERTa to other approaches on the test set via the GLUE leaderboard. While many submissions to the GLUE leaderboard depend on multitask finetuning, our submission depends only on single-task finetuning. For RTE, STS and MRPC we found it helpful to finetune starting from the MNLI single-task model, rather than the baseline pretrained RoBERTa. We explore a slightly wider hyperparameter space, described in the Appendix, and ensemble between 5 and 7 models per task.",
+    "paper_id": "1907.11692",
+    "chunk_id": "1907.11692::p7::c0035",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-081",
+    "claim": "The last two rows received 15 epochs of additional training compared to the former results.",
+    "passage": "split, ‡ : FID features computed on train split. We also include a pixel-space baseline that receives the same amount of compute as LDM-4. The last two rows received 15 epochs of additional training compared to the former results.\n\n| Method                           | FID ↓       | IS ↑        | PSNR ↑   | SSIM ↑    |\n|----------------------------------|-------------|-------------|----------|-----------|\n| Image Regression [72]            | 15.2        | 121.1       | 27.9     | 0.801     |\n| SR3 [72]                         | 5.2         | 180.1       | 26.4     | 0.762     |\n| LDM-4 (ours, 100 steps)          | 2.8† /4.8‡  | 166.3       | 24.4±3.8 | 0.69±0.14 |\n| LDM-4 (ours, 50 steps, guiding)  | 4.4† /6.4‡  | 153.7       | 25.8±3.7 | 0.74±0.12 |\n| LDM-4 (ours, 100 steps, guiding) | 4.4† /6.4‡  | 154.1       | 25.7±3.7 | 0.73±0.12 |\n| LDM-4 (ours, 100 steps, +15 ep.) | 2.6† / 4.6‡ | 169.76±5.03 | 24.4±3.8 | 0.69±0.14 |",
+    "paper_id": "2112.10752",
+    "chunk_id": "2112.10752::p23::c0098",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-082",
+    "claim": "The last two rows received 15 epochs of additional training compared to the former results. The run was replicated on different hardware.",
+    "passage": "split, ‡ : FID features computed on train split. We also include a pixel-space baseline that receives the same amount of compute as LDM-4. The last two rows received 15 epochs of additional training compared to the former results.\n\n| Method                           | FID ↓       | IS ↑        | PSNR ↑   | SSIM ↑    |\n|----------------------------------|-------------|-------------|----------|-----------|\n| Image Regression [72]            | 15.2        | 121.1       | 27.9     | 0.801     |\n| SR3 [72]                         | 5.2         | 180.1       | 26.4     | 0.762     |\n| LDM-4 (ours, 100 steps)          | 2.8† /4.8‡  | 166.3       | 24.4±3.8 | 0.69±0.14 |\n| LDM-4 (ours, 50 steps, guiding)  | 4.4† /6.4‡  | 153.7       | 25.8±3.7 | 0.74±0.12 |\n| LDM-4 (ours, 100 steps, guiding) | 4.4† /6.4‡  | 154.1       | 25.7±3.7 | 0.73±0.12 |\n| LDM-4 (ours, 100 steps, +15 ep.) | 2.6† / 4.6‡ | 169.76±5.03 | 24.4±3.8 | 0.69±0.14 |",
+    "paper_id": "2112.10752",
+    "chunk_id": "2112.10752::p23::c0098",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-083",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "split, ‡ : FID features computed on train split. We also include a pixel-space baseline that receives the same amount of compute as LDM-4. The last two rows received 15 epochs of additional training compared to the former results.\n\n| Method                           | FID ↓       | IS ↑        | PSNR ↑   | SSIM ↑    |\n|----------------------------------|-------------|-------------|----------|-----------|\n| Image Regression [72]            | 15.2        | 121.1       | 27.9     | 0.801     |\n| SR3 [72]                         | 5.2         | 180.1       | 26.4     | 0.762     |\n| LDM-4 (ours, 100 steps)          | 2.8† /4.8‡  | 166.3       | 24.4±3.8 | 0.69±0.14 |\n| LDM-4 (ours, 50 steps, guiding)  | 4.4† /6.4‡  | 153.7       | 25.8±3.7 | 0.74±0.12 |\n| LDM-4 (ours, 100 steps, guiding) | 4.4† /6.4‡  | 154.1       | 25.7±3.7 | 0.73±0.12 |\n| LDM-4 (ours, 100 steps, +15 ep.) | 2.6† / 4.6‡ | 169.76±5.03 | 24.4±3.8 | 0.69±0.14 |",
+    "paper_id": "2112.10752",
+    "chunk_id": "2112.10752::p23::c0098",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-084",
+    "claim": "The last two rows received 31 epochs of additional training compared to the former results.",
+    "passage": "split, ‡ : FID features computed on train split. We also include a pixel-space baseline that receives the same amount of compute as LDM-4. The last two rows received 15 epochs of additional training compared to the former results.\n\n| Method                           | FID ↓       | IS ↑        | PSNR ↑   | SSIM ↑    |\n|----------------------------------|-------------|-------------|----------|-----------|\n| Image Regression [72]            | 15.2        | 121.1       | 27.9     | 0.801     |\n| SR3 [72]                         | 5.2         | 180.1       | 26.4     | 0.762     |\n| LDM-4 (ours, 100 steps)          | 2.8† /4.8‡  | 166.3       | 24.4±3.8 | 0.69±0.14 |\n| LDM-4 (ours, 50 steps, guiding)  | 4.4† /6.4‡  | 153.7       | 25.8±3.7 | 0.74±0.12 |\n| LDM-4 (ours, 100 steps, guiding) | 4.4† /6.4‡  | 154.1       | 25.7±3.7 | 0.73±0.12 |\n| LDM-4 (ours, 100 steps, +15 ep.) | 2.6† / 4.6‡ | 169.76±5.03 | 24.4±3.8 | 0.69±0.14 |",
+    "paper_id": "2112.10752",
+    "chunk_id": "2112.10752::p23::c0098",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-085",
+    "claim": "The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence.",
+    "passage": "## 3.3.2 Simplifying the BERT Objective\n\nBased on the results in the prior section, we will now focus on exploring modifications to the BERT-style denoising objective. This objective was originally proposed as a pre-training technique for an encoder-only model trained for classification and span prediction. As such, it may be possible to modify it so that it performs better or is more efficient in our encoder-decoder text-to-text setup.\n\nFirst, we consider a simple variant of the BERT-style objective where we don't include the random token swapping step. The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence. A similar masking objective was used by Song et al. (2019) where it was referred to as \"MASS\" , so we call this variant the \"MASS-style\" objective. Second, we were interested to see if it was possible to avoid predicting the entire uncorrupted text span since this requires self-attention over long sequences in the decoder. We consider two strategies to achieve this: First, instead of replacing each corrupted token with a mask token, we replace the entirety of each consecutive span of corrupted tokens with a unique mask token. Then, the target sequence becomes the concatenation of the \"corrupted\" spans, each prefixed by the mask token used to replace it in the input. This is the pre-training objective we use in our baseline, described in Section 3.1.4. Second, we also consider a variant where we simply drop the corrupted tokens from the input sequence completely and task the model with reconstructing the dropped tokens in order. Examples of these approaches are shown in the fifth and sixth rows of Table 3.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p22::c0066",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-086",
+    "claim": "The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence. The run was replicated on different hardware.",
+    "passage": "## 3.3.2 Simplifying the BERT Objective\n\nBased on the results in the prior section, we will now focus on exploring modifications to the BERT-style denoising objective. This objective was originally proposed as a pre-training technique for an encoder-only model trained for classification and span prediction. As such, it may be possible to modify it so that it performs better or is more efficient in our encoder-decoder text-to-text setup.\n\nFirst, we consider a simple variant of the BERT-style objective where we don't include the random token swapping step. The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence. A similar masking objective was used by Song et al. (2019) where it was referred to as \"MASS\" , so we call this variant the \"MASS-style\" objective. Second, we were interested to see if it was possible to avoid predicting the entire uncorrupted text span since this requires self-attention over long sequences in the decoder. We consider two strategies to achieve this: First, instead of replacing each corrupted token with a mask token, we replace the entirety of each consecutive span of corrupted tokens with a unique mask token. Then, the target sequence becomes the concatenation of the \"corrupted\" spans, each prefixed by the mask token used to replace it in the input. This is the pre-training objective we use in our baseline, described in Section 3.1.4. Second, we also consider a variant where we simply drop the corrupted tokens from the input sequence completely and task the model with reconstructing the dropped tokens in order. Examples of these approaches are shown in the fifth and sixth rows of Table 3.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p22::c0066",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-087",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 3.3.2 Simplifying the BERT Objective\n\nBased on the results in the prior section, we will now focus on exploring modifications to the BERT-style denoising objective. This objective was originally proposed as a pre-training technique for an encoder-only model trained for classification and span prediction. As such, it may be possible to modify it so that it performs better or is more efficient in our encoder-decoder text-to-text setup.\n\nFirst, we consider a simple variant of the BERT-style objective where we don't include the random token swapping step. The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence. A similar masking objective was used by Song et al. (2019) where it was referred to as \"MASS\" , so we call this variant the \"MASS-style\" objective. Second, we were interested to see if it was possible to avoid predicting the entire uncorrupted text span since this requires self-attention over long sequences in the decoder. We consider two strategies to achieve this: First, instead of replacing each corrupted token with a mask token, we replace the entirety of each consecutive span of corrupted tokens with a unique mask token. Then, the target sequence becomes the concatenation of the \"corrupted\" spans, each prefixed by the mask token used to replace it in the input. This is the pre-training objective we use in our baseline, described in Section 3.1.4. Second, we also consider a variant where we simply drop the corrupted tokens from the input sequence completely and task the model with reconstructing the dropped tokens in order. Examples of these approaches are shown in the fifth and sixth rows of Table 3.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p22::c0066",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-088",
+    "claim": "The resulting objective simply replaces 31% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence.",
+    "passage": "## 3.3.2 Simplifying the BERT Objective\n\nBased on the results in the prior section, we will now focus on exploring modifications to the BERT-style denoising objective. This objective was originally proposed as a pre-training technique for an encoder-only model trained for classification and span prediction. As such, it may be possible to modify it so that it performs better or is more efficient in our encoder-decoder text-to-text setup.\n\nFirst, we consider a simple variant of the BERT-style objective where we don't include the random token swapping step. The resulting objective simply replaces 15% of the tokens in the input with a mask token and the model is trained to reconstruct the original uncorrupted sequence. A similar masking objective was used by Song et al. (2019) where it was referred to as \"MASS\" , so we call this variant the \"MASS-style\" objective. Second, we were interested to see if it was possible to avoid predicting the entire uncorrupted text span since this requires self-attention over long sequences in the decoder. We consider two strategies to achieve this: First, instead of replacing each corrupted token with a mask token, we replace the entirety of each consecutive span of corrupted tokens with a unique mask token. Then, the target sequence becomes the concatenation of the \"corrupted\" spans, each prefixed by the mask token used to replace it in the input. This is the pre-training objective we use in our baseline, described in Section 3.1.4. Second, we also consider a variant where we simply drop the corrupted tokens from the input sequence completely and task the model with reconstructing the dropped tokens in order. Examples of these approaches are shown in the fifth and sixth rows of Table 3.",
+    "paper_id": "1910.10683",
+    "chunk_id": "1910.10683::p22::c0066",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-089",
+    "claim": "RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence.",
+    "passage": "the first part of this epic poem This 14th century work is divided into 3 sections: \"Inferno\", \"Purgatorio\" & \"Paradiso\" | | Question Gener -ation | what currency | RAG-T | |\n\nFor 2-way classification, we compare against Thorne and Vlachos [57], who train RoBERTa [35] to classify the claim as true or false given the gold evidence sentence. RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence. We also analyze whether documents retrieved by RAG correspond to documents annotated as gold evidence in FEVER. We calculate the overlap in article titles between the top k documents retrieved by RAG and gold evidence annotations. We find that the top retrieved document is from a gold article in 71% of cases, and a gold article is present in the top 10 retrieved articles in 90% of cases.",
+    "paper_id": "2005.11401",
+    "chunk_id": "2005.11401::p7::c0024",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-090",
+    "claim": "RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence. The run was replicated on different hardware.",
+    "passage": "the first part of this epic poem This 14th century work is divided into 3 sections: \"Inferno\", \"Purgatorio\" & \"Paradiso\" | | Question Gener -ation | what currency | RAG-T | |\n\nFor 2-way classification, we compare against Thorne and Vlachos [57], who train RoBERTa [35] to classify the claim as true or false given the gold evidence sentence. RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence. We also analyze whether documents retrieved by RAG correspond to documents annotated as gold evidence in FEVER. We calculate the overlap in article titles between the top k documents retrieved by RAG and gold evidence annotations. We find that the top retrieved document is from a gold article in 71% of cases, and a gold article is present in the top 10 retrieved articles in 90% of cases.",
+    "paper_id": "2005.11401",
+    "chunk_id": "2005.11401::p7::c0024",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-091",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "the first part of this epic poem This 14th century work is divided into 3 sections: \"Inferno\", \"Purgatorio\" & \"Paradiso\" | | Question Gener -ation | what currency | RAG-T | |\n\nFor 2-way classification, we compare against Thorne and Vlachos [57], who train RoBERTa [35] to classify the claim as true or false given the gold evidence sentence. RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence. We also analyze whether documents retrieved by RAG correspond to documents annotated as gold evidence in FEVER. We calculate the overlap in article titles between the top k documents retrieved by RAG and gold evidence annotations. We find that the top retrieved document is from a gold article in 71% of cases, and a gold article is present in the top 10 retrieved articles in 90% of cases.",
+    "paper_id": "2005.11401",
+    "chunk_id": "2005.11401::p7::c0024",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-092",
+    "claim": "RAG achieves an accuracy within 6.4% of this model, despite being supplied with only the claim and retrieving its own evidence.",
+    "passage": "the first part of this epic poem This 14th century work is divided into 3 sections: \"Inferno\", \"Purgatorio\" & \"Paradiso\" | | Question Gener -ation | what currency | RAG-T | |\n\nFor 2-way classification, we compare against Thorne and Vlachos [57], who train RoBERTa [35] to classify the claim as true or false given the gold evidence sentence. RAG achieves an accuracy within 2.7% of this model, despite being supplied with only the claim and retrieving its own evidence. We also analyze whether documents retrieved by RAG correspond to documents annotated as gold evidence in FEVER. We calculate the overlap in article titles between the top k documents retrieved by RAG and gold evidence annotations. We find that the top retrieved document is from a gold article in 71% of cases, and a gold article is present in the top 10 retrieved articles in 90% of cases.",
+    "paper_id": "2005.11401",
+    "chunk_id": "2005.11401::p7::c0024",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-093",
+    "claim": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random.",
+    "passage": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.\n\nIn order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a \"masked LM\" (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than reconstructing the entire input.\n\nAlthough this allows us to obtain a bidirectional pre-trained model, a downside is that we are creating a mismatch between pre-training and fine-tuning, since the [MASK] token does not appear during fine-tuning. To mitigate this, we do not always replace \"masked\" words with the actual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0014",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-094",
+    "claim": "In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. The run was replicated on different hardware.",
+    "passage": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.\n\nIn order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a \"masked LM\" (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than reconstructing the entire input.\n\nAlthough this allows us to obtain a bidirectional pre-trained model, a downside is that we are creating a mismatch between pre-training and fine-tuning, since the [MASK] token does not appear during fine-tuning. To mitigate this, we do not always replace \"masked\" words with the actual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0014",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-095",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.\n\nIn order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a \"masked LM\" (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than reconstructing the entire input.\n\nAlthough this allows us to obtain a bidirectional pre-trained model, a downside is that we are creating a mismatch between pre-training and fine-tuning, since the [MASK] token does not appear during fine-tuning. To mitigate this, we do not always replace \"masked\" words with the actual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0014",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-096",
+    "claim": "In all of our experiments, we mask 31% of all WordPiece tokens in each sequence at random.",
+    "passage": "word in a multi-layered context. former is often referred to as a \"Transformer encoder\" while the left-context-only version is referred to as a \"Transformer decoder\" since it can be used for text generation.\n\nIn order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a \"masked LM\" (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the final hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece tokens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than reconstructing the entire input.\n\nAlthough this allows us to obtain a bidirectional pre-trained model, a downside is that we are creating a mismatch between pre-training and fine-tuning, since the [MASK] token does not appear during fine-tuning. To mitigate this, we do not always replace \"masked\" words with the actual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.",
+    "paper_id": "1810.04805",
+    "chunk_id": "1810.04805::p4::c0014",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-097",
+    "claim": "Figure 1 shows a t-SNE (Maaten & Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels.",
+    "passage": "## 3.1 EXAMPLE\n\nIn the following, we consider a two-layer GCN for semi-supervised node classification on a graph with a symmetric adjacency matrix A (binary or weighted). We first calculate ˆ A = ˜D- 1 2 ˜ A ˜D- 12 in a pre-processing step. Our forward model then takes the simple form:\n\n$$Z = f(X, A) = softmax( ˆ A ReLU( ˆ AXW (0)) W (1)) . (9)$$\n\n30\n\n20\n\n30\n\n30 20 10 0 10 20 Figure 1: Left: Schematic depiction of multi-layer Graph Convolutional Network (GCN) for semisupervised learning with C input channels and F feature maps in the output layer. The graph structure (edges shown as black lines) is shared over layers, labels are denoted by Yi. Right: t-SNE (Maaten &amp; Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels. Colors denote document class.\n\nHere, W (0) ∈ RC×H is an input-to-hidden weight matrix for a hidden layer with H feature maps. W (1) ∈ RH×F is a hidden-to-output weight matrix. The softmax activation function, defined as softmax(xi) = 1Z exp(xi) with Z = ∑i exp(xi), is applied row-wise. For semi-supervised multiclass classification, we then evaluate the cross-entropy error over all labeled examples:\n\n$$L = - ∑ l∈YL F∑ f=1 Ylf ln Zlf , (10)$$\n\nwhere YL is the set of node indices that have labels.",
+    "paper_id": "1609.02907",
+    "chunk_id": "1609.02907::p3::c0012",
+    "gold_label": "Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-098",
+    "claim": "Figure 1 shows a t-SNE (Maaten & Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels. The run was replicated on different hardware.",
+    "passage": "## 3.1 EXAMPLE\n\nIn the following, we consider a two-layer GCN for semi-supervised node classification on a graph with a symmetric adjacency matrix A (binary or weighted). We first calculate ˆ A = ˜D- 1 2 ˜ A ˜D- 12 in a pre-processing step. Our forward model then takes the simple form:\n\n$$Z = f(X, A) = softmax( ˆ A ReLU( ˆ AXW (0)) W (1)) . (9)$$\n\n30\n\n20\n\n30\n\n30 20 10 0 10 20 Figure 1: Left: Schematic depiction of multi-layer Graph Convolutional Network (GCN) for semisupervised learning with C input channels and F feature maps in the output layer. The graph structure (edges shown as black lines) is shared over layers, labels are denoted by Yi. Right: t-SNE (Maaten &amp; Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels. Colors denote document class.\n\nHere, W (0) ∈ RC×H is an input-to-hidden weight matrix for a hidden layer with H feature maps. W (1) ∈ RH×F is a hidden-to-output weight matrix. The softmax activation function, defined as softmax(xi) = 1Z exp(xi) with Z = ∑i exp(xi), is applied row-wise. For semi-supervised multiclass classification, we then evaluate the cross-entropy error over all labeled examples:\n\n$$L = - ∑ l∈YL F∑ f=1 Ylf ln Zlf , (10)$$\n\nwhere YL is the set of node indices that have labels.",
+    "paper_id": "1609.02907",
+    "chunk_id": "1609.02907::p3::c0012",
+    "gold_label": "Partially Supported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-099",
+    "claim": "The study reports the energy consumption of the run in kilowatt-hours.",
+    "passage": "## 3.1 EXAMPLE\n\nIn the following, we consider a two-layer GCN for semi-supervised node classification on a graph with a symmetric adjacency matrix A (binary or weighted). We first calculate ˆ A = ˜D- 1 2 ˜ A ˜D- 12 in a pre-processing step. Our forward model then takes the simple form:\n\n$$Z = f(X, A) = softmax( ˆ A ReLU( ˆ AXW (0)) W (1)) . (9)$$\n\n30\n\n20\n\n30\n\n30 20 10 0 10 20 Figure 1: Left: Schematic depiction of multi-layer Graph Convolutional Network (GCN) for semisupervised learning with C input channels and F feature maps in the output layer. The graph structure (edges shown as black lines) is shared over layers, labels are denoted by Yi. Right: t-SNE (Maaten &amp; Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels. Colors denote document class.\n\nHere, W (0) ∈ RC×H is an input-to-hidden weight matrix for a hidden layer with H feature maps. W (1) ∈ RH×F is a hidden-to-output weight matrix. The softmax activation function, defined as softmax(xi) = 1Z exp(xi) with Z = ∑i exp(xi), is applied row-wise. For semi-supervised multiclass classification, we then evaluate the cross-entropy error over all labeled examples:\n\n$$L = - ∑ l∈YL F∑ f=1 Ylf ln Zlf , (10)$$\n\nwhere YL is the set of node indices that have labels.",
+    "paper_id": "1609.02907",
+    "chunk_id": "1609.02907::p3::c0012",
+    "gold_label": "Unsupported",
+    "needs_human_review": false
+  },
+  {
+    "pair_id": "VC-100",
+    "claim": "Figure 1 shows a t-SNE (Maaten & Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 11% of labels.",
+    "passage": "## 3.1 EXAMPLE\n\nIn the following, we consider a two-layer GCN for semi-supervised node classification on a graph with a symmetric adjacency matrix A (binary or weighted). We first calculate ˆ A = ˜D- 1 2 ˜ A ˜D- 12 in a pre-processing step. Our forward model then takes the simple form:\n\n$$Z = f(X, A) = softmax( ˆ A ReLU( ˆ AXW (0)) W (1)) . (9)$$\n\n30\n\n20\n\n30\n\n30 20 10 0 10 20 Figure 1: Left: Schematic depiction of multi-layer Graph Convolutional Network (GCN) for semisupervised learning with C input channels and F feature maps in the output layer. The graph structure (edges shown as black lines) is shared over layers, labels are denoted by Yi. Right: t-SNE (Maaten &amp; Hinton, 2008) visualization of hidden layer activations of a two-layer GCN trained on the Cora dataset (Sen et al., 2008) using 5% of labels. Colors denote document class.\n\nHere, W (0) ∈ RC×H is an input-to-hidden weight matrix for a hidden layer with H feature maps. W (1) ∈ RH×F is a hidden-to-output weight matrix. The softmax activation function, defined as softmax(xi) = 1Z exp(xi) with Z = ∑i exp(xi), is applied row-wise. For semi-supervised multiclass classification, we then evaluate the cross-entropy error over all labeled examples:\n\n$$L = - ∑ l∈YL F∑ f=1 Ylf ln Zlf , (10)$$\n\nwhere YL is the set of node indices that have labels.",
+    "paper_id": "1609.02907",
+    "chunk_id": "1609.02907::p3::c0012",
+    "gold_label": "Contradicted",
+    "needs_human_review": false
+  }
+]

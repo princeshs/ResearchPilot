@@ -1,4 +1,4 @@
-"""Single-call LLM baseline runner (E1, E2, E3) using the fixed `gemini-4-hydrogen` generator."""
+"""Single-call LLM baseline runner (E1, E2, E3) using the configured fixed generator."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ CITATION & GROUNDING RULES:
 
 
 class SingleCallResearchRunner:
-    """Single-pass RAG generator sharing `gemini-4-hydrogen` across E1, E2, and E3."""
+    """Single-pass RAG generator sharing the configured writer across E1, E2, and E3."""
 
     def __init__(
         self,

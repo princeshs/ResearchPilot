@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import os
 import re
@@ -93,8 +94,7 @@ def _verify_ingestion(root: Path) -> None:
 
     native_upload = fixtures / "2006.11239.pdf"
     scan_source = fixtures / "1505.04597.pdf"
-    scan_id = "1505.04597-scan"
-    scan = root / f"{scan_id}.pdf"
+    scan = root / "1505.04597-scan.pdf"
     image_prefix = root / "scan-page"
     subprocess.run(
         ["pdftoppm", "-f", "1", "-l", "1", "-r", "160", "-singlefile", "-png",
@@ -109,7 +109,10 @@ def _verify_ingestion(root: Path) -> None:
     sources = {paper_id: fixtures / f"{paper_id}.pdf" for paper_id in DEFAULT_PAPER_IDS}
     for pdf in sources.values():
         shutil.copyfile(pdf, papers / pdf.name)
-    sources.update({native_upload.stem: native_upload, scan_id: scan_source})
+    native_id = f"upload-{hashlib.sha256(native_upload.read_bytes()).hexdigest()}"
+    scan_id = f"upload-{hashlib.sha256(scan.read_bytes()).hexdigest()}"
+    sources.update({native_id: native_upload, scan_id: scan_source})
+    shared_filename = f"{DEFAULT_PAPER_IDS[0]}.pdf"
     environment = {
         "PAPERS_DIR": str(papers),
         "PARSED_DIR": str(root / "parsed"),
@@ -128,8 +131,8 @@ def _verify_ingestion(root: Path) -> None:
                     uploads = client.post(
                         "/api/papers/ingest",
                         files=[
-                            ("files", (native_upload.name, native_file, "application/pdf")),
-                            ("files", (scan.name, scan_file, "application/pdf")),
+                            ("files", (shared_filename, native_file, "application/pdf")),
+                            ("files", (shared_filename, scan_file, "application/pdf")),
                         ],
                     )
 
@@ -138,6 +141,7 @@ def _verify_ingestion(root: Path) -> None:
                     assert response.status_code == 200, response.text
                     results.extend(IngestResponse.model_validate(response.json()).papers)
                 assert sorted(result.paper_id for result in results) == sorted(sources)
+                assert (papers / shared_filename).read_bytes() == sources[DEFAULT_PAPER_IDS[0]].read_bytes()
                 retriever = app.state.retriever
                 points, next_page = retriever.client.scroll(
                     collection_name=retriever.collection_name,

@@ -1,0 +1,148 @@
+{
+  "facts": [
+    {
+      "kind": "Dataset",
+      "name": "ImageNet",
+      "chunk_id": "1512.03385::p4::c0015",
+      "quote": "We evaluate our method on the ImageNet"
+    },
+    {
+      "kind": "Model",
+      "name": "BERT",
+      "chunk_id": "1810.04805::p1::c0001",
+      "quote": "We introduce a new language representation model called BERT"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "1907.11692::p7::c0034",
+      "quote": "we evaluate our best RoBERTa model on the three different benchmarks: GLUE"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "1909.11942::p6::c0021",
+      "quote": "we evaluate our models on three popular benchmarks: The General Language Understanding Evaluation (GLUE"
+    },
+    {
+      "kind": "Dataset",
+      "name": "SQuAD",
+      "chunk_id": "1910.10683::p7::c0019",
+      "quote": "we measure performance on the GLUE and SuperGLUE text classification meta-benchmarks; CNN/Daily Mail abstractive summarization; SQuAD"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "1910.10683::p14::c0041",
+      "quote": "we report the average score across all subtasks (as stipulated by the official benchmarks) under the headings \"GLUE"
+    },
+    {
+      "kind": "Metric",
+      "name": "BLEU",
+      "chunk_id": "1910.10683::p14::c0041",
+      "quote": "we report the BLEU"
+    },
+    {
+      "kind": "Dataset",
+      "name": "ImageNet",
+      "chunk_id": "2001.02394::p6::c0035",
+      "quote": "We evaluate DenseNet with different depths and growth rates on the ImageNet"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "2003.10555::p4::c0011",
+      "quote": "We evaluate on the General Language Understanding Evaluation (GLUE"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2010.02502::p7::c0025",
+      "quote": "we report the quality of the generated samples with models trained on CIFAR10 and CelebA, as measured by Frechet Inception Distance (FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2011.13456::p8::c0032",
+      "quote": "Our optimal architecture for the VE SDE, named NCSN++, achieves an FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2105.05233::p1::c0001",
+      "quote": "We achieve an FID"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "2106.09685::p5::c0018",
+      "quote": "we evaluate on the GLUE"
+    },
+    {
+      "kind": "Model",
+      "name": "latent diffusion models",
+      "chunk_id": "2112.10752::p2::c0006",
+      "quote": "We propose latent diffusion models"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2112.10752::p5::c0022",
+      "quote": "we report a new state-of-the-art FID"
+    },
+    {
+      "kind": "Dataset",
+      "name": "LSUN",
+      "chunk_id": "2112.10752::p28::c0156",
+      "quote": "we provide a more detailed analysis on our used compute ressources and compare our best performing models on the CelebA-HQ, FFHQ, LSUN"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2205.11487::p3::c0005",
+      "quote": "We achieve a new state-of-the-art COCO FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2207.12598::p7::c0025",
+      "quote": "We obtain the best FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2210.02747::p9::c0031",
+      "quote": "we find FM with OT is able to achieve decent FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2212.09748::p2::c0004",
+      "quote": "we are able to achieve a state-of-the-art result of 2.27 FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2302.05543::p7::c0026",
+      "quote": "We report FID"
+    },
+    {
+      "kind": "Metric",
+      "name": "FID",
+      "chunk_id": "2303.01469::p1::c0001",
+      "quote": "we demonstrate that they outperform existing distillation techniques for diffusion models in one- and few-step sampling, achieving the new state-ofthe-art FID"
+    },
+    {
+      "kind": "Dataset",
+      "name": "GLUE",
+      "chunk_id": "2305.14314::p5::c0018",
+      "quote": "Our evaluations include GLUE"
+    },
+    {
+      "kind": "Dataset",
+      "name": "ImageNet",
+      "chunk_id": "2307.01952::p4::c0010",
+      "quote": "We quantitatively assess the effects of this simple but effective conditioning technique by training and evaluating three LDMs on class conditional ImageNet"
+    }
+  ]
+}

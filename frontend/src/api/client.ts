@@ -110,10 +110,11 @@ export async function streamResearch(
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
   let completed = false;
+  let receivedReport = false;
 
   const dispatchFrame = (rawFrame: string): void => {
     const parsed = parseSseFrame(rawFrame);
-    if (!parsed) {
+    if (!parsed || completed || signal?.aborted) {
       return;
     }
 
@@ -123,9 +124,14 @@ export async function streamResearch(
         handlers.onNodeTransition(jsonData as unknown as NodeTransitionEvent);
       } else if (parsed.event === "final_report") {
         handlers.onFinalReport(jsonData as unknown as FinalResearchReport);
+        receivedReport = true;
       } else if (parsed.event === "done") {
         completed = true;
-        handlers.onDone();
+        if (receivedReport) {
+          handlers.onDone();
+        } else {
+          handlers.onError("The research stream completed without a report.");
+        }
       } else if (parsed.event === "error") {
         const msg =
           typeof jsonData.detail === "string"
@@ -135,32 +141,32 @@ export async function streamResearch(
         handlers.onError(msg);
       }
     } catch (err) {
+      completed = true;
       handlers.onError(
         `Failed to parse SSE event '${parsed.event}': ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   };
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
+  try {
+    while (!completed && !signal?.aborted) {
+      const { done, value } = await reader.read();
+      if (done) {
+        if (!signal?.aborted) {
+          handlers.onError("The connection closed before the research stream completed.");
+        }
+        return;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split(/\r?\n\r?\n/);
+      buffer = frames.pop() ?? "";
+      for (const frame of frames) {
+        dispatchFrame(frame);
+      }
     }
-    buffer += decoder.decode(value, { stream: true });
-    const frames = buffer.split(/\r?\n\r?\n/);
-    buffer = frames.pop() ?? "";
-    for (const frame of frames) {
-      dispatchFrame(frame);
-    }
-  }
-
-  buffer += decoder.decode();
-  if (buffer.trim()) {
-    dispatchFrame(buffer);
-  }
-
-  if (!completed) {
-    handlers.onDone();
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 }
 

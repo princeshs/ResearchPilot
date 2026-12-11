@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     # LLM & Multi-Agent Orchestration (V2)
     gemini_api_key: str | None = Field(default=None)
     planner_verifier_model: str = Field(default="gemini-3.5-flash-lite")
-    writer_model: str = Field(default="gemini-4-hydrogen")
+    writer_model: str = Field(default="gemini-3.5-flash-lite")
     writer_thinking_level: str = Field(default="MEDIUM")
     max_verification_iterations: int = Field(default=2, ge=1, le=5)
     allow_arxiv_ingestion: bool = True

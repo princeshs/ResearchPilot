@@ -119,11 +119,27 @@ def make_verifier_node(llm_client: GeminiClient) -> Callable[[ResearchState], di
             temperature=0.0,
         )
 
-        # Sanitize cited chunk IDs so only real retrieved chunk IDs remain.
-        sanitized_audits: list[ClaimAudit] = []
+        audits_by_id: dict[str, ClaimAudit] = {}
         for audit in verifier_out.audits:
-            clean_ids = [cid for cid in audit.evidence_chunk_ids if cid in valid_chunk_ids]
-            sanitized_audits.append(audit.model_copy(update={"evidence_chunk_ids": clean_ids}))
+            clean_ids = list(dict.fromkeys(cid for cid in audit.evidence_chunk_ids if cid in valid_chunk_ids))
+            update: dict[str, object] = {"evidence_chunk_ids": clean_ids}
+            if not clean_ids and audit.status != VerificationStatus.UNSUPPORTED:
+                update.update(status=VerificationStatus.UNSUPPORTED, rationale="No retrieved evidence was cited.")
+            audits_by_id.setdefault(audit.claim_id, audit.model_copy(update=update))
+
+        sanitized_audits: list[ClaimAudit] = []
+        for claim in drafted_claims:
+            audit = audits_by_id.get(claim.claim_id)
+            if audit is None:
+                audit = ClaimAudit(
+                    claim_id=claim.claim_id,
+                    statement=claim.statement,
+                    status=VerificationStatus.UNSUPPORTED,
+                    rationale="The verifier omitted a verdict for this claim.",
+                )
+            sanitized_audits.append(audit.model_copy(update={"statement": claim.statement}))
+        if not drafted_claims:
+            sanitized_audits = list(audits_by_id.values())
 
         supported = sum(1 for a in sanitized_audits if a.status == VerificationStatus.SUPPORTED)
         partially = sum(1 for a in sanitized_audits if a.status == VerificationStatus.PARTIALLY_SUPPORTED)

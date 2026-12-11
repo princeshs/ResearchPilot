@@ -1,0 +1,110 @@
+{
+  "report": {
+    "query": "What new language representation model does the BERT paper introduce and what does its abstract say about how it conditions on left and right context? Cite the abstract.",
+    "report_markdown": "The BERT paper introduces a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers [1810.04805::p1::c0001 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, p.1]. According to its abstract, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers [1810.04805::p1::c0001 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, p.1].\n\n---\n### Verification Audit Summary\n| Claim ID | Status | Evidence Chunks | Statement |\n|---|---|---|---|\n| C1 | Supported | `1810.04805::p1::c0001` | The BERT paper introduces a new language representation model called BERT, standing for Bidirectional Encoder Representations from Transformers. |\n| C2 | Supported | `1810.04805::p1::c0001` | According to the abstract, BERT is designed to pretrain deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. |",
+    "claims": [
+      {
+        "claim_id": "C1",
+        "statement": "The BERT paper introduces a new language representation model called BERT, standing for Bidirectional Encoder Representations from Transformers.",
+        "status": "Supported",
+        "evidence_chunk_ids": [
+          "1810.04805::p1::c0001"
+        ],
+        "rationale": "The abstract explicitly states: \"We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers.\"",
+        "suggested_followup_query": null
+      },
+      {
+        "claim_id": "C2",
+        "statement": "According to the abstract, BERT is designed to pretrain deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers.",
+        "status": "Supported",
+        "evidence_chunk_ids": [
+          "1810.04805::p1::c0001"
+        ],
+        "rationale": "The abstract explicitly states: \"...BERT is designed to pretrain deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers.\"",
+        "suggested_followup_query": null
+      }
+    ],
+    "verification_summary": {
+      "total_claims": 2,
+      "supported": 2,
+      "partially_supported": 0,
+      "unsupported": 0,
+      "contradicted": 0,
+      "needs_re_retrieval": false
+    },
+    "iterations_executed": 0,
+    "retrieved_chunk_ids": [
+      "1810.04805::p1::c0001",
+      "1810.04805::p12::c0053",
+      "1810.04805::p1::c0000",
+      "1810.04805::p2::c0004",
+      "1810.04805::p4::c0013"
+    ],
+    "citations": [
+      {
+        "chunk_id": "1810.04805::p1::c0001",
+        "paper_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "section": "Abstract",
+        "page_number": 1,
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      },
+      {
+        "chunk_id": "1810.04805::p12::c0053",
+        "paper_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "section": "Appendix for \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"",
+        "page_number": 12,
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      },
+      {
+        "chunk_id": "1810.04805::p1::c0000",
+        "paper_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "page_number": 1,
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      },
+      {
+        "chunk_id": "1810.04805::p2::c0004",
+        "paper_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "section": "1 Introduction",
+        "page_number": 2,
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      },
+      {
+        "chunk_id": "1810.04805::p4::c0013",
+        "paper_id": "1810.04805",
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "section": "3.1 Pre-training BERT",
+        "page_number": 4,
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      }
+    ]
+  },
+  "retrieval": [
+    {
+      "subquery": "BERT pre-training of deep bidirectional transformers for language understanding abstract",
+      "seed_papers": [
+        "1810.04805"
+      ],
+      "graph_chunk_ids": [
+        "1810.04805::p1::c0001",
+        "1907.11692::p7::c0034",
+        "1910.10683::p14::c0041",
+        "1910.10683::p7::c0019"
+      ]
+    }
+  ],
+  "cited_graph_passages": [
+    {
+      "chunk_id": "1810.04805::p1::c0001",
+      "paper_id": "1810.04805",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "section": "Abstract",
+      "page_number": 1,
+      "arxiv_url": "https://arxiv.org/abs/1810.04805"
+    }
+  ]
+}

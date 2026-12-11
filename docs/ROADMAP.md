@@ -1,104 +1,93 @@
-# ResearchPilot completion roadmap
+# ResearchPilot roadmap
 
-The [project proposal, pp. 3–5](../ResearchPilotProblemStatementandSolution.pdf) defines the scope and success criteria. The release windows below follow its original eight-week schedule. Start at the first open gate in this checkout. Use GPT-6.2 Sol at High reasoning effort for every remaining task. The application and benchmark use the Gemini model stack specified in the proposal.
+ResearchPilot helps a researcher synthesize findings across papers and inspect the evidence behind each claim. The application retrieves page-linked passages, drafts a comparative report, audits its claims, and exports the result in Markdown and PDF. The research deliverable measures whether hybrid retrieval, orchestration, and graph traversal improve the evidence and answers under a controlled protocol. [Project proposal, pp. 2–5](../ResearchPilotProblemStatementandSolution.pdf)
 
-| Release | Proposal window | Deliverable |
+**Status on 11 December 2026.** The application and evaluation pipeline are implemented. The engineering checks have exercised ingestion, retrieval, the bounded agent workflow, Neo4j traversal, and browser exports. The proposal’s controlled benchmark and final scorecard remain open.
+
+## Release milestones
+
+| Release | Scope | Completion evidence |
 |---|---|---|
-| V1 | Weeks 1–3 | Reproducible evidence index and human-reviewed evaluation data |
-| V2 | Weeks 4–6 | Live audited report and controlled E1–E4 results |
-| V3 | Weeks 7–8 | Canonicalized Neo4j retrieval, E5 results, report export and final write-up |
+| V1 · Evidence and retrieval · Weeks 1–3 | Cache academic metadata and PDFs, parse with Docling and OCR, preserve PDF pages in chunks, and index dense and BM25 representations in Qdrant. Freeze human-reviewed development, held-out, QASPER and verifier labels. | The five-paper smoke test covers arXiv ingestion, native PDF upload and scanned PDF upload. The repaired index contains 63 papers and 5,643 chunks. The public benchmark snapshot contains 61 papers and 5,495 chunks. |
+| V2 · Audited reports and E1–E4 · Weeks 4–6 | Stream Planner → Researcher → Writer → Verifier over FastAPI SSE. Audit claims into four statuses, retry weak evidence at most twice, expose sources in the UI, and benchmark the retrieval and orchestration arms. | The browser demo produced a live report with verified page links. Controlled fixtures exercised abstention, the retry cap, and stream errors. The scorer and development sweep passed. E1–E4 and verifier results for the audited protocol remain pending. |
+| V3 · GraphRAG and release · Weeks 7–8 | Canonicalize scientific entities in Neo4j, add source-grounded graph candidates to the existing reranker, compare E5 with E4, and document a reproducible release. | A public graph import created 61 paper nodes and 24 scientific relationships. A live GraphRAG answer cited a Neo4j-returned passage, and the clean source snapshot produced checked Markdown and PDF exports. The E5 comparison and release scorecard remain pending. |
 
-## V1 · Establish trustworthy evidence
+## Architecture and operating limits
 
-1. **Reconcile the index · High.** Compare the 63-paper manifest (5,643 chunks) against the local Qdrant collection (5,592 points observed). Group differences by paper, then compare expected and stored chunk IDs and page metadata. Inspect the manifest builder, chunker and indexer to find the cause. Verify any repair in a separate collection. **Done when** per-paper counts reconcile, sampled passages resolve to their PDF pages, and repeating ingestion preserves the expected IDs.
-2. **Verify ingestion · High.** Extend the existing three-paper verification to the proposal’s five-paper smoke test. Include arXiv and upload entry points and inspect examples with tables, equations and low-text pages. **Done when** the run records five paper IDs, parsing outcomes, and at least one checked page citation per paper.
-3. **Freeze the labels · High, with human review.** Use the existing candidate exporter to prepare passages for the 10 development questions, 30 held-out questions and 100 verifier pairs. Include passages from every paper needed for a multi-hop answer. Preserve deliberate abstention cases. A human checks evidence and assigns or confirms verifier labels across all four statuses. Verify provenance for the four single-paper examples and import a traceable QASPER sample if needed. **Done when** every answerable item points to reviewed evidence, each verifier pair has a human decision, and dataset and index versions are recorded together.
+- Use arXiv for discovery and local SQLite caches for metadata, with Semantic Scholar metadata used for citation edges when available. Docling parses native PDFs and uses OCR when needed. Page and section metadata flow through chunking, the Qdrant index and the report. Docling flattened one oversized T5 table while retaining its text.
+- Qdrant combines dense retrieval and BM25. The cross-encoder reranks candidates and applies the development threshold of −4. The proposal’s cross-paper corpus includes Transformer and diffusion papers and distractors.
+- The Writer drafts claims before the Verifier assigns Supported, Partially Supported, Unsupported or Contradicted. A bounded follow-up loop can gather missing evidence. The reader sees the final audit and source references in the UI and exports.
+- Neo4j stores Paper, Author, Model, Dataset and Metric nodes with bibliographic and source-grounded scientific relationships. Canonicalization uses acronym aliases and a 0.90 similarity threshold. The curated scientific relationships cover a subset of the corpus.
+- The evaluated deployment is local and single-user. PostgreSQL, multi-user concurrency, and Docker packaging are optional extensions under the proposal.
 
-## V2 · Measure the existing application
+## Engineering verification
 
-4. **Exercise the user workflow · High.** Start FastAPI and Vite. Submit a cross-paper question through the UI, open a citation, and check the quoted evidence. Exercise an insufficient-evidence case, the bounded retry path and a quota error. Use a controlled fixture for failure paths that are hard to trigger live. **Done when** a live run produces a report with page citations and a claim audit, and the failure-path checks show how the stream terminates.
-5. **Validate the experiment · High.** Inspect the evaluation runner’s paper-ID fallback before scoring. Score answerable multi-hop questions against reviewed chunk IDs, and score abstentions separately. Tune on development questions only. Fix the writer and thinking level across arms, record evidence budgets and judge settings, and preserve per-question outputs. Check that confidence intervals for arm differences use paired questions. **Done when** a small pilot produces inspectable records and hand-calculated retrieval and verifier examples agree with the scorer.
-6. **Run E1–E4 and the verifier benchmark · High.** Run dense single-call (E1), hybrid single-call (E2), hybrid plus reranking single-call (E3), and the four-node workflow (E4) on the frozen data. Keep QASPER results separate. Estimate quota from the pilot and preserve completed records across interruptions. **Done when** the results identify the live models, dataset version, completed and failed cases, per-arm metrics, 95% intervals and verifier confusion matrix. Keep the existing dry-run report distinguishable from live results.
+The 11 December audit addressed four issues. Same-name uploads now receive content-derived IDs and retain their own source files. A truncated SSE connection now reports an error. The runner rejects duplicate checkpoint IDs and uses the local index when `--qdrant-path` is supplied. The Verifier retains omitted drafted claims as Unsupported and rejects positive or contradictory verdicts that lack a retrieved citation. The changed audit behavior has its own checkpoint protocol version.
 
-## V3 · Test whether the graph adds value
+- The frontend production build passes. The SSE checks cover fragmented events, successful completion, malformed events, server errors, and stream truncation.
+- The five-paper ingestion regression passed on 11 December, indexing 458 chunks and matching a citation to a source PDF page for each paper. The two uploads shared a filename with each other and a cached arXiv PDF. Each retained its own content and identity. The scanned page triggered OCR.
+- The offline E1–E5 sample exercised all retrieval paths against local Qdrant and Neo4j, with separate QASPER and verifier records. The FastAPI checks passed for health, malformed ingestion requests, same-name upload isolation, and the two-retry cap. [Offline audit sample](../experiments/results/release_demo/audit_sample/benchmark_dry_run.md)
+- The prior clean-copy browser demo checked citation `1810.04805::p1::c0001` against BERT PDF page 1. Claim statuses and chunk IDs survived both export formats. [Markdown](../experiments/results/release_demo/researchpilot-report.md) · [PDF](../experiments/results/release_demo/researchpilot-report.pdf)
+- The Neo4j T5–GLUE–RoBERTa path resolved to `1907.11692::p7::c0034` on RoBERTa PDF page 7. A separate live GraphRAG report cited the BERT abstract that Neo4j supplied. [Graph path](../experiments/results/release_demo/graph-citation-check.json) · [Live report](../experiments/results/release_demo/live-graph-report.json)
+- The frozen datasets contain 10 development questions, 30 cross-paper held-out questions with 127 evidence references, 100 verifier pairs, and five official QASPER questions. The QASPER index has 85 chunks across two papers. [Frozen input hashes](../experiments/results/frozen_inputs/SHA256SUMS)
 
-7. **Build the scientific graph · High.** Implement Paper, Author, Model, Dataset and Metric nodes with AUTHORED_BY, CITES, PROPOSES, EVALUATED_ON and REPORTS_METRIC relationships. Use cached metadata for bibliographic edges and retain source chunk and page references for extracted scientific claims. Apply the proposal’s acronym map and 0.90 cosine-similarity threshold. **Done when** re-ingestion preserves identities, known aliases merge, distinct near-matches remain distinct, and a two-paper traversal resolves to source evidence.
-8. **Integrate E5 · High.** Add graph-assisted retrieval to the Researcher. Map graph results to existing citation-bearing chunks, deduplicate and rank them, and reuse the Writer and Verifier. Compare E5 against E4 with the same questions, writer, evidence budget and scoring. Measure end-to-end latency including graph traversal. **Done when** the runner reports the paired E5–E4 multi-hop Recall@5 difference and E5 median latency, and an example answer can be traced from graph path to cited pages.
-9. **Deliver the project · High.** Export the final report to Markdown and PDF with citations and claim statuses intact. Update the README with setup, corpus version, exact benchmark commands, E1–E5 results and limitations. Repeat a documented demo from a fresh checkout. **Done when** another developer can start the app, inspect an audited report, export it and reproduce a benchmark sample.
+## Remaining work
 
-## Final scorecard
+### 1. Verify the controlled inputs
 
-Use the proposal’s 1,000-resample bootstrap protocol and report 95% intervals with observed results. A missed target is a research finding. Preserve the frozen test set and explain the outcome.
+Restore the exact local indexes and public graph metadata using the README. Check the frozen input hashes and use an empty evaluation Neo4j database. The two local PDFs from the 63-paper development index are outside the live benchmark scope. The live dataset uses 61 public arXiv papers plus the separate public QASPER sample. [Setup and archive restoration](../README.md#5-reproduce-the-evaluation)
 
-| Claim | Pre-registered target |
+```bash
+FROZEN=experiments/results/frozen_inputs
+INDEX=qdrant_data/public_arxiv_eval
+OUTPUT=experiments/results/controlled_flash_lite
+(cd "$FROZEN" && sha256sum -c SHA256SUMS)
+export QDRANT_URL=
+export RERANKER_MIN_SCORE=-4
+backend/.venv/bin/python backend/scripts/build_scientific_graph.py \
+  --manifest "$FROZEN/corpus_manifest.json" --facts "$FROZEN/graph_facts.json" \
+  --qdrant-path "$INDEX" --collection researchpilot_chunks
+```
+
+### 2. Run the controlled evaluation
+
+Use `gemini-3.5-flash-lite` for the writer, planner, verifier and judge. This approved model choice supersedes the writer model named in the proposal. Use Gemini credentials with available quota for the full run. Keep the writer, thinking level, five-chunk budget and evaluator settings fixed across arms. Run QASPER separately within the benchmark’s E1–E4 procedure. The development sweep tied at −4, −2 and 0 on Recall@5, Precision@5 and MRR, so the benchmark uses the existing −4 default. The verifier uses categorical verdicts.
+
+| Arm | Configuration |
 |---|---|
-| Retrieval improves | E3 multi-hop Recall@5 exceeds E1 by at least 10 percentage points. |
-| Orchestration improves report quality | E4 faithfulness is at least 0.85. Faithfulness and citation precision each exceed E3 by at least 5 percentage points. |
-| Graph traversal improves cross-paper retrieval within the latency budget | E5 multi-hop Recall@5 exceeds E4 by at least 5 percentage points. E5 median end-to-end latency is under 90 seconds. |
-| Claim verification is reliable | Verifier Macro-F1 is at least 0.80 on approximately 100 human-labeled pairs. |
+| E1 | Dense retrieval and single-call generation |
+| E2 | Dense and BM25 retrieval and single-call generation |
+| E3 | E2 with cross-encoder reranking |
+| E4 | Hybrid retrieval, reranking and the four-node workflow |
+| E5 | E4 with Neo4j graph candidates |
 
-## Task 1 results · 10 December 2026
+```bash
+export PLANNER_VERIFIER_MODEL=gemini-3.5-flash-lite
+export WRITER_THINKING_LEVEL=MEDIUM
+backend/.venv/bin/python backend/scripts/run_evaluation.py \
+  --test-file "$FROZEN/test_questions.json" --verifier-file "$FROZEN/verifier_pairs.json" \
+  --qdrant-path "$INDEX" --collection researchpilot_chunks --arms E1 E2 E3 E4 E5 \
+  --include-qasper --qasper-file "$FROZEN/qasper.json" \
+  --qasper-qdrant-path qdrant_data/qasper-v03-sample/index \
+  --writer-model gemini-3.5-flash-lite --judge-model gemini-3.5-flash-lite \
+  --judge-mode llm --bootstrap-resamples 1000 --output-dir "$OUTPUT"
+```
 
-| Paper ID | Manifest chunks | Active index points | Difference in the active index |
-|---|---:|---:|---:|
-| `2005.14165` · GPT-3 | 269 | 224 | −45 |
-| `2006.11239` · DDPM | 65 | 32 | −33 |
-| `2302.13971` · LLaMA | 167 | 96 | −71 |
-| `2603.15031v1` · Local PDF upload outside the corpus | 0 | 98 | +98 |
-| **Total, including papers that matched** | **5,643** | **5,592** | **−51** |
+The earlier Flash-Lite writer trial stopped at E4 TEST-19 after Gemini exhausted daily quota. Its 108 completed records remain in `experiments/results/live_final/benchmark_checkpoint.sqlite3` as evidence of the pre-audit verifier protocol. Start the updated run in the new output directory so its scorecard reflects the current verifier behavior. Resume any interruption with the same command and output directory.
 
-Regenerating chunks from the parse cache reproduced all manifest counts. The incomplete papers contained exact prefixes of their regenerated chunks, ending at 32-point batch boundaries. That pattern is consistent with an interrupted indexing run, though the exact triggering event remains unknown. The corpus builder's previous `--skip-existing` path accepted any indexed point as proof that the paper was complete. It now compares the live per-paper count with the manifest and rebuilds mismatches.
+The updated run started on 11 December 2026. It saved E1 TEST-01, then hit Gemini's daily quota on E1 TEST-02. Resume at TEST-02 using the existing `controlled_flash_lite` checkpoint once quota is available for the same model.
 
-The isolated local index is `qdrant_data/task1_eval.CBkOiv`, collection `researchpilot_chunks`. It contains 63 papers and 5,643 points. The repair rebuilt the three incomplete papers with `build_eval_corpus.py --skip-existing --fail-fast` and excluded the 98 upload points from the isolated index. The default index still serves the original local library. Use the isolated path for corpus-specific checks.
+Accept the controlled report once it has exactly 30 unique held-out questions in each arm, five QASPER questions in each of E1–E4, 100 verifier predictions, and a recorded protocol fingerprint. Review failed cases and confirm the recorded writer, judge, thinking level, budget and corpus before interpreting results.
 
-PDF page checks with `pdftotext` matched the restored citations `2005.14165::p70::c0249`, `2006.11239::p7::c0034`, and `2302.13971::p19::c0138`.
+### 3. Publish the scorecard and close the release
 
-**Completion gate passed in the isolated collection.** After a second ingestion of the three repaired papers, the full collection retained the same point IDs and every stored payload matched regenerated text and page metadata. The point-ID set SHA-256 was `4f8cff039a4a640a9174f2912a582090e2ac196616662bc6ce0b59ea43f25d48` on both runs.
+Report point estimates and 95% bootstrap intervals. Use paired intervals for between-arm differences. Record pass or miss against each original target and explain any missed target as an experimental finding.
 
-## Task 2 results · 10 December 2026
+| Proposal outcome | Threshold |
+|---|---|
+| Retrieval | E3 multi-hop Recall@5 improves on E1 by at least 10 percentage points. |
+| Orchestration | E4 faithfulness is at least 0.85. E4 improves on E3 by at least 5 percentage points in both faithfulness and citation precision. |
+| GraphRAG | E5 improves on E4 multi-hop Recall@5 by at least 5 percentage points and has median end-to-end latency under 90 seconds. |
+| Verification | Verifier Macro-F1 is at least 0.80 across the four statuses. |
 
-**Completion gate passed.** The smoke test exercised both FastAPI ingestion formats in a temporary Qdrant collection. It parsed five inputs from cached source PDFs, matched each listed chunk against its cited PDF page, and indexed 458 chunks. The U-Net input was an image-only copy of the first page. Docling detected zero native text, ran OCR, and recovered text that matched the original PDF page.
-
-| Paper ID | Entry point | PDF pages | Indexed chunks | Checked citation |
-|---|---|---:|---:|---|
-| `1706.03762` | arXiv | 15 | 47 | `1706.03762::p1::c0002` |
-| `1810.04805` | arXiv | 16 | 70 | `1810.04805::p1::c0003` |
-| `1910.10683` | arXiv | 67 | 274 | `1910.10683::p1::c0002` |
-| `2006.11239` | PDF upload | 25 | 65 | `2006.11239::p1::c0002` |
-| `1505.04597-scan` | Scanned PDF upload | 1 | 2 | `1505.04597-scan::p1::c0000` |
-
-The parsed Transformer PDF retained Markdown tables and the attention equation. Docling flattened an oversized table on T5 page 57 to one cell while retaining its text. Dense search, hybrid search, and hybrid search with reranking all returned the Transformer attention passage on page 4 first.
-
-Run `backend/.venv/bin/python backend/scripts/test_v1_retrieval.py` from the repository root with Poppler installed.
-
-## Tasks 3–9 progress · 10 December 2026
-
-| Task | Status | Evidence and remaining gate |
-|---|---|---|
-| **3. Freeze the labels** | Human review pending | Exported full, per-paper evidence candidates for all 30 test questions and 9 answerable development questions. The tenth development question is an abstention. Prepared 100 provisional verifier pairs across the four proposed statuses, replacing the starter file’s repeated seeds in the review pack. The development review is complete. Human decisions are pending for the test questions and verifier pairs. |
-| **4. Exercise the user workflow** | Passed | The live BERT/T5 pilot on a dedicated 344-chunk public arXiv index streamed a final report with 14 citations and four claim audits. A subsequent Chrome session used the UI, matched indexed citation `1910.10683::p11::c0032` against T5 PDF page 11, and exported both formats. Controlled fixtures exercised an empty retrieval, the two-retry cap, and terminal SSE quota errors. |
-| **5. Validate the experiment** | Harness verified. Tuning pending | Live scoring requires reviewed and resolvable chunk IDs. The runner fixes a five-chunk evidence budget, constrains single-paper questions to the source paper, reports abstentions separately, and computes paired bootstrap intervals. Hand-calculated retrieval and verifier checks passed. Development-set tuning awaits reviewed labels. |
-| **6. Run E1–E4 and the verifier benchmark** | Live benchmark pending | The offline pilot exercised all arms and stored per-question reports, source IDs, metrics and verifier results. SQLite checkpoints retain completed question records and predictions across interruptions. Dry-run model stubs and heuristic scores measure execution. The controlled run requires reviewed datasets and an authorized corpus. |
-| **7. Build the scientific graph** | Import and traversal verified | Loaded 63 paper nodes and 24 source-grounded scientific relationships into a local Neo4j fixture. A second import preserved relationship counts. The GLUE path joined T5 and RoBERTa, returning `1907.11692::p7::c0034`. The LDM alias resolved to `2112.10752::p2::c0006`. The curated fact set covers a subset of the corpus. The extractor produced 90 lexical candidates for expansion. |
-| **8. Integrate E5** | Integrated and dry-run verified | The Researcher resolves Neo4j candidates back to Qdrant passages, deduplicates them with hybrid hits, and uses the shared reranker and citation pipeline. The E5 pilot ran against live local Neo4j. The Recall@5 and latency targets await the controlled E4/E5 comparison. |
-| **9. Deliver the project** | Exports and demo verified. Final scorecard pending | Chrome downloaded Markdown and produced a printed PDF containing claims and sources. A clean source copy passed the production frontend build and the E1–E5 dry run. Repeating the command reused every completed question record. The README documents the GraphRAG setup, evaluation and exports. Publish controlled results once Tasks 3, 5, 6 and 8 pass their remaining gates. |
-
-### Evaluation review pack
-
-- `data/eval/question_candidates.json` contains per-paper candidate chunks for development and held-out test questions. Record reviewed evidence IDs in the corresponding question file and clear `needs_chunk_verification` after review. Preserve the abstention case.
-- `data/eval/verifier_candidates.json` contains 100 drafts, including 20 distinct legacy seeds. For each accepted draft, record the final claim, exact passage, chunk ID, paper ID and human-assigned status in `verifier_pairs.json`. Replace ambiguous or repetitive drafts before clearing `needs_human_review`.
-- `data/eval/qasper_v03_candidates.json` contains five official [QASPER v0.3 test questions](https://github.com/allenai/qasper-led-baseline) from `1911.10742` and `1904.09131`. The official split had no normalized title match with the 63-paper corpus. The separate index is `qdrant_data/qasper-v03-sample/index` and its 85 chunks need evidence mapping. The archive SHA-256 is `72a52a41193e2838b8074f80ac074b94f956b84886c36a61c58a7df4171bdd72`.
-- [Recorded dry-run pilot](../experiments/results/roadmap_pilot/benchmark_dry_run.md) covers E1–E5. Compare the controlled results against the proposal’s scorecard after freezing the labels. The inspected 63-paper corpus includes two local PDF IDs, `adam` and `applsci-14-04316`. All live calls in the pilot were confined to the authorized public BERT and T5 PDFs.
-
-### Completion audit · 10 December 2026
-
-The project remains open at Task 3. A fresh frontend production build passed, and the repaired index contains 5,643 stored points, matching the manifest total. The five-paper ingestion, browser export and Neo4j traversal checks above are prior run records. Both saved benchmark reports identify their generator and judge as dry-run configurations.
-
-| Order | Remaining work | Evidence required to close |
-|---|---|---|
-| 1 · Task 3 | Codex reviewed DEV-01 through DEV-09 and recorded 25 indexed evidence passages covering both source papers for each question. The user confirmed all nine evidence selections in dev_questions.json. Next, review all 30 test questions and all 100 verifier pairs. Preserve the development abstention. Resolve the provenance of the four starter single-paper questions and map the five official QASPER candidates to their separate index. | Reviewed labels and resolvable evidence IDs, versioned alongside the matching corpus manifest. The local candidate packs are Git-ignored, so record how to regenerate or retrieve the exact review inputs. |
-| 2 · Task 5 | Tune retrieval on the reviewed development set and freeze the configuration before scoring held-out questions. | Recorded settings and dataset versions shared across the comparison arms. |
-| 3 · Tasks 6 and 8 | Run the live E1–E5 comparison and verifier benchmark. The existing Gemini authorization covers public arXiv passages. Establish provenance for the two local PDF entries or exclude them and document the resulting evaluation scope before sending passages. | Per-question results, paired differences with 95% intervals, E5 latency and verifier Macro-F1. |
-| 4 · Task 9 | Publish the four observed outcomes and limitations, then reproduce a benchmark sample from the documented setup. | Final scorecard and reproducible commands in the README, including any missed targets. |
-
-The E3 development sweep over reranker thresholds −4, −2 and 0 produced identical Recall@5 (0.269), Precision@5 (0.156) and MRR (0.383) on the repaired index. Retain the default −4. The public arXiv evaluation index at `qdrant_data/public_arxiv_eval` contains 61 manifest-matched papers and 5,495 chunks after excluding the two local PDF entries. A one-question live development smoke run used this subset. The held-out benchmark awaits the 30 question reviews, 100 verifier decisions and separate five-question QASPER review.
+Link the live JSON and Markdown reports from the README. Record that the QASPER sample is small, the scientific graph is curated, and some verifier pairs reuse claim templates. Reproduce a benchmark sample from the release source and rerun the browser demo against the final revision. Close V2 and V3 after the scorecard, reproducibility instructions, graph trace, and checked exports are available together.

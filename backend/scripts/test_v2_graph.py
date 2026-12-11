@@ -112,13 +112,14 @@ def _verify_bounded_retry_loop(retriever: HybridRetriever) -> None:
                 )
             if response_schema is WriterOutput:
                 return WriterOutput(
-                    report_markdown="BERT uses masked language modeling. Unverified claim X.",
+                    report_markdown="BERT uses masked language modeling. Unverified claim X. Omitted claim Y.",
                     claims=[
                         DraftedClaim(
                             claim_id="C1",
                             statement="Unverified claim X",
                             cited_chunk_ids=[],
-                        )
+                        ),
+                        DraftedClaim(claim_id="C2", statement="Omitted claim Y", cited_chunk_ids=[]),
                     ],
                 )
             if response_schema is VerifierOutput:
@@ -127,9 +128,9 @@ def _verify_bounded_retry_loop(retriever: HybridRetriever) -> None:
                         ClaimAudit(
                             claim_id="C1",
                             statement="Unverified claim X",
-                            status=VerificationStatus.UNSUPPORTED,
-                            evidence_chunk_ids=[],
-                            rationale="No supporting passage found.",
+                            status=VerificationStatus.SUPPORTED,
+                            evidence_chunk_ids=["missing-chunk"],
+                            rationale="Invalid citation in the fixture.",
                             suggested_followup_query="BERT pre-training objective",
                         )
                     ],
@@ -167,6 +168,10 @@ def _verify_bounded_retry_loop(retriever: HybridRetriever) -> None:
     assert transitions == expected, f"Unexpected bounded loop transitions: {transitions}"
     assert final_report is not None
     assert final_report.iterations_executed == 2
+    assert [(claim.claim_id, claim.status, claim.evidence_chunk_ids) for claim in final_report.claims] == [
+        ("C1", VerificationStatus.UNSUPPORTED, []),
+        ("C2", VerificationStatus.UNSUPPORTED, []),
+    ]
     assert "[Unsupported]" in final_report.report_markdown
     print(f"  - Bounded retry loop verified: {' -> '.join(transitions)} (iterations=2, tagged [Unsupported])")
 

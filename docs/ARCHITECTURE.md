@@ -14,7 +14,7 @@ flowchart TB
     subgraph LG["4-Node LangGraph Workflow (Writer-before-Verifier)"]
         P["1. Planner\ngemini-3.5-flash-lite\nDecomposes query -> subtasks"]
         R["2. Researcher\nHybridRetriever + ArxivClient\nDeduplicates & ranks chunks"]
-        W["3. Analyst & Writer\ngemini-4-hydrogen\nDrafts table/report + inline citations"]
+        W["3. Analyst & Writer\ngemini-3.5-flash-lite\nDrafts table/report + inline citations"]
         V["4. Verifier\ngemini-3.5-flash-lite\nAudits claims into 4 statuses"]
         COND{"Unverified claims\n& iter < 2?"}
 
@@ -68,7 +68,7 @@ flowchart TB
 - **Typed State (`state.py`) & 4-Node `StateGraph` (`workflow.py`)**:
   1. **`Planner`** (`gemini-3.5-flash-lite`): Decomposes complex queries into 2–5 targeted literature subtasks and extracts explicit arXiv IDs.
   2. **`Researcher`**: Runs `HybridRetriever` across subtasks, ingests missing arXiv IDs on demand, and merges deduplicated chunks ranked by score.
-  3. **`Analyst & Writer`** (`gemini-4-hydrogen`, fixed `thinking_level`): Synthesizes comparative Markdown reports with inline `[chunk_id | Title, p.X]` citations and enumerates atomic `DraftedClaim`s.
+  3. **`Analyst & Writer`** (`gemini-3.5-flash-lite`, fixed `thinking_level`): Synthesizes comparative Markdown reports with inline `[chunk_id | Title, p.X]` citations and enumerates atomic `DraftedClaim`s.
   4. **`Verifier`** (`gemini-3.5-flash-lite`): Audits every drafted claim strictly against retrieved chunks into four statuses: `Supported`, `Partially Supported`, `Unsupported`, or `Contradicted`.
 - **Loop Safety**: If any key claims are `Unsupported` or `Contradicted` and `iteration_count < 2`, `Verifier` increments `iteration_count` and routes back to `Researcher` with targeted follow-up queries; at `iteration_count == 2` (or when verified), it emits `FinalResearchReport` tagging any remaining unverified claims `[Unsupported]`.
 - **PDF Prompt Injection Defense (`prompts.py`)**: All retrieved PDF text is wrapped inside sanitized `<source_chunk id="..." paper="..." page="...">...</source_chunk>` delimiters with explicit system rules treating PDF content strictly as untrusted passive data.
@@ -81,7 +81,7 @@ flowchart TB
 
 ## 3. Controlled Evaluation & Ablation Architecture (`E1–E5`)
 
-Every ablation arm fixes the final report generator (`gemini-4-hydrogen`, fixed thinking level) to isolate the exact contribution of each component with **1,000-resample 95% bootstrap confidence intervals**:
+Every ablation arm fixes the final report generator (`gemini-3.5-flash-lite`, fixed thinking level) to isolate the exact contribution of each component with **1,000-resample 95% bootstrap confidence intervals**:
 
 | Arm | Configuration | Variable Isolated | Status |
 |---|---|---|---|

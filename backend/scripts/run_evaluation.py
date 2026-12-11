@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
+import re
 import sqlite3
 import json
 import logging
@@ -103,13 +105,14 @@ class _DryRunStubLLM(GeminiClient):
                 ],
             )
         if response_schema is VerifierOutput:
+            source = re.search(r'<source_chunk id="([^"]+)"', user_prompt)
             return VerifierOutput(
                 audits=[
                     ClaimAudit(
                         claim_id="C1",
                         statement="Synthesized comparison grounded on retrieved scientific passages.",
-                        status=VerificationStatus.SUPPORTED,
-                        evidence_chunk_ids=[],
+                        status=VerificationStatus.SUPPORTED if source else VerificationStatus.UNSUPPORTED,
+                        evidence_chunk_ids=[html.unescape(source[1])] if source else [],
                         rationale="Dry-run stub verification.",
                     )
                 ],
@@ -127,6 +130,8 @@ def _load_questions(path: Path, limit: int | None = None) -> list[EvalQuestion]:
         EvalQuestion.model_validate(item)
         for item in json.loads(path.read_text(encoding="utf-8"))
     ]
+    if len({item.question_id for item in items}) != len(items):
+        raise ValueError(f"Duplicate question_id in {path}")
     if limit is not None and limit > 0:
         return items[:limit]
     return items
@@ -137,6 +142,8 @@ def _load_verifier_pairs(path: Path, limit: int | None = None) -> list[VerifierP
         VerifierPair.model_validate(item)
         for item in json.loads(path.read_text(encoding="utf-8"))
     ]
+    if len({pair.pair_id for pair in items}) != len(items):
+        raise ValueError(f"Duplicate pair_id in {path}")
     if limit is None or limit <= 0 or limit >= len(items):
         return items
 
@@ -631,6 +638,8 @@ def run_benchmark(
     settings = get_settings()
     if bootstrap_resamples < 1:
         raise ValueError("At least one bootstrap resample is required")
+    if limit is not None and limit < 1:
+        raise ValueError("The question limit must be positive")
     resolved_test = Path(test_file or (settings.eval_dir / "test_questions.json"))
     resolved_qasper = Path(qasper_file or (settings.eval_dir / "qasper_sample.json"))
     resolved_verifier = Path(verifier_file or (settings.eval_dir / "verifier_pairs.json"))
@@ -658,7 +667,7 @@ def run_benchmark(
         resolved_verifier, limit=(limit * 4 if limit is not None else None),
     ) if not skip_verifier else []
     protocol = hashlib.sha256(json.dumps({
-        "version": 3,
+        "version": 4,
         "questions": [q.model_dump() for q in questions + single_paper],
         "pairs": [pair.model_dump() for pair in pairs],
         "writer": active_writer, "thinking": settings.writer_thinking_level,
@@ -674,7 +683,11 @@ def run_benchmark(
     qasper_results: dict[str, ArmBenchmarkResult] = {}
 
     with ExitStack() as stack:
-        retriever = stack.enter_context(HybridRetriever(qdrant_path=qdrant_path, collection_name=collection_name))
+        retriever = stack.enter_context(HybridRetriever(
+            qdrant_path=qdrant_path,
+            qdrant_url="" if qdrant_path is not None else None,
+            collection_name=collection_name,
+        ))
         checkpoint = sqlite3.connect(resolved_out_dir / "benchmark_checkpoint.sqlite3")
         stack.callback(checkpoint.close)
         checkpoint.execute("CREATE TABLE IF NOT EXISTS benchmark_records (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")

@@ -15,7 +15,7 @@ flowchart LR
     U["React + Vite UI"] -->|"REST / SSE"| API["FastAPI Backend"]
     API --> P["1. Planner\n(gemini-3.5-flash-lite)"]
     P --> R["2. Researcher\n(Qdrant Hybrid + arXiv)"]
-    R --> W["3. Analyst & Writer\n(gemini-4-hydrogen)"]
+    R --> W["3. Analyst & Writer\n(gemini-3.5-flash-lite)"]
     W --> V["4. Verifier\n(gemini-3.5-flash-lite)"]
     V -->|"Unsupported & iter < 2"| R
     V -->|"Verified / iter = 2"| OUT["Final Report (SSE)\nFlags [Unsupported]"]
@@ -39,7 +39,7 @@ flowchart LR
 
 ### V2 — Multi-Agent LangGraph Workflow & FastAPI SSE
 1. **Gemini SDK Integration (`backend/app/llm.py`)**
-   - Uses Google's `google-genai` SDK (`GEMINI_API_KEY` from `.env`): `gemini-3.5-flash-lite` for `Planner` and `Verifier`, and `gemini-4-hydrogen` (fixed thinking level) for `Analyst & Writer` and the single-call E1–E3 baseline (`backend/app/rag/single_call.py`).
+   - Uses Google's `google-genai` SDK (`GEMINI_API_KEY` from `.env`): `gemini-3.5-flash-lite` for `Planner` and `Verifier`, and `gemini-3.5-flash-lite` (fixed thinking level) for `Analyst & Writer` and the single-call E1–E3 baseline (`backend/app/rag/single_call.py`).
 2. **Writer-Before-Verifier LangGraph (`backend/app/graph/`)**
    - `Planner` -> `Researcher` (`HybridRetriever` + `ArxivClient`) -> `Analyst & Writer` (inline `[chunk_id | Title, p.X]` citations) -> `Verifier` (4-status claim audit: `Supported`, `Partially Supported`, `Unsupported`, `Contradicted`).
    - Bounded retry loop: if key claims are `Unsupported` or `Contradicted` and `iteration_count < 2`, loops back to `Researcher` with targeted follow-up queries; otherwise emits the final report with unverified claims tagged `[Unsupported]`.
@@ -89,7 +89,7 @@ ResearchPilot/
     │   │   └── nodes/
     │   │       ├── planner.py         # Subtask decomposition (gemini-3.5-flash-lite)
     │   │       ├── researcher.py      # Qdrant Hybrid RAG + on-demand arXiv fetch
-    │   │       ├── writer.py          # Comparative report + claims (gemini-4-hydrogen)
+    │   │       ├── writer.py          # Comparative report + claims (gemini-3.5-flash-lite)
     │   │       └── verifier.py        # 4-status claim audit (gemini-3.5-flash-lite)
     │   ├── evaluation/
     │   │   ├── schemas.py             # Eval questions, verifier pairs, CI & report schemas
@@ -157,37 +157,55 @@ Open `http://127.0.0.1:5173` in your browser. To verify the frontend production 
 cd frontend && npm run build
 ```
 
-### 5. Run the evaluation
+### 5. Reproduce the evaluation
 
-The [corpus manifest](data/eval/corpus_manifest.json) records 63 papers and 5,643 chunks. This checkout has a repaired local index under `qdrant_data/task1_eval.CBkOiv`. For a new index, supply the intended corpus papers to `build_eval_corpus.py`. Its default set contains the original 55 curated arXiv papers. Eight custom inputs complete the recorded manifest, including two local PDF entries.
+The reviewed snapshot includes 30 held-out questions, 100 verifier pairs, 10 development questions, and five official QASPER v0.3 questions. The main live index contains 61 public arXiv papers and 5,495 chunks. The separate QASPER index contains two papers and 85 chunks. Verify the tracked evaluation inputs before running either benchmark.
 
 ```bash
-EVAL_INDEX=qdrant_data/task1_eval.CBkOiv
-backend/.venv/bin/python backend/scripts/prepare_eval_datasets.py \
-  --qdrant-path "$EVAL_INDEX" --populate-candidates
-
-backend/.venv/bin/python backend/scripts/run_evaluation.py \
-  --qdrant-path "$EVAL_INDEX" --dry-run --limit 2 \
-  --output-dir experiments/results/dry_run
+FROZEN=experiments/results/frozen_inputs
+export QDRANT_URL=
+export RERANKER_MIN_SCORE=-4
+(cd "$FROZEN" && sha256sum -c SHA256SUMS)
 ```
 
-The [saved pilot](experiments/results/roadmap_pilot/benchmark_dry_run.md) checks E1–E5 execution using stub answers and provisional labels. For live results, have a human review the evidence IDs and verifier pairs. Keep the development questions for tuning. Select the approved corpus for live model calls and use the same fixed writer and evidence budget across arms. The runner saves completed questions and verifier predictions to SQLite. Repeat the same command and output directory to resume a stopped run.
-
-The four repository-written single-paper examples are local smoke questions. For official QASPER results, import held-out examples with `backend/scripts/import_qasper.py`, map the source evidence to reviewed chunks in a dedicated index, then provide both `--qasper-file` and `--qasper-qdrant-path`. The [roadmap](docs/ROADMAP.md) records the five imported examples.
-
-### 6. Enable GraphRAG
-
-Set `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE` for a Neo4j database dedicated to the evaluation corpus. The checked-in scientific facts cover a subset of the corpus and retain exact chunk IDs and source quotes. Use `--extract-to` to generate further candidates for review.
+To restore the exact local evaluation indexes and graph metadata, copy `qdrant_data/researchpilot-evaluation.tar.gz` from the release workspace and extract it into a fresh checkout. The archive is stored locally under the Git-ignored `qdrant_data/` directory. Compare its hash before extraction.
 
 ```bash
-backend/.venv/bin/python backend/scripts/build_scientific_graph.py \
-  --qdrant-path "$EVAL_INDEX" --facts data/eval/graph_facts.json
+sha256sum -c experiments/results/release_demo/evaluation-archive.sha256
+tar -xzf qdrant_data/researchpilot-evaluation.tar.gz
+```
 
+If the archive is unavailable, run the following commands in Bash to rebuild the indexes from the public paper IDs. Supply the paper IDs explicitly and keep the regenerated manifests separate from the frozen snapshot. Verify counts and reviewed chunk IDs before scoring. Use the archived index for exact reproduction if arXiv revisions or parser versions yield different passages.
+
+```bash
+mapfile -t PAPER_IDS < <(python -c 'import json,sys; print(*(p["paper_id"] for p in json.load(open(sys.argv[1]))["papers"]), sep="\n")' "$FROZEN/corpus_manifest.json")
+backend/.venv/bin/python backend/scripts/build_eval_corpus.py \
+  --paper-ids "${PAPER_IDS[@]}" --fail-fast \
+  --qdrant-path qdrant_data/public_arxiv_eval \
+  --manifest-path qdrant_data/public_arxiv_eval/rebuilt_manifest.json
+backend/.venv/bin/python backend/scripts/build_eval_corpus.py \
+  --paper-ids 1911.10742 1904.09131 --fail-fast \
+  --qdrant-path qdrant_data/qasper-v03-sample/index \
+  --manifest-path qdrant_data/qasper-v03-sample/rebuilt_manifest.json
+```
+
+Run a small offline benchmark to exercise retrieval, metrics and checkpointing. The offline runner uses stub answers and heuristic scoring.
+
+```bash
 backend/.venv/bin/python backend/scripts/run_evaluation.py \
-  --qdrant-path "$EVAL_INDEX" --arms E1 E2 E3 E4 E5 \
-  --include-qasper --qasper-file data/eval/qasper_v03_candidates.json \
+  --test-file "$FROZEN/test_questions.json" --verifier-file "$FROZEN/verifier_pairs.json" \
+  --qdrant-path qdrant_data/public_arxiv_eval --arms E1 E2 E3 E4 \
+  --include-qasper --qasper-file "$FROZEN/qasper.json" \
   --qasper-qdrant-path qdrant_data/qasper-v03-sample/index \
-  --dry-run --limit 2 --output-dir experiments/results/roadmap_pilot
+  --dry-run --limit 2 --output-dir experiments/results/reproduction_smoke
 ```
 
-Restart the API with the Neo4j settings to select **GraphRAG** in the UI. Select **Markdown** or **Print / Save PDF** on a completed report to export the synthesis, claim statuses, and sources. ArXiv citation links open the PDF at the cited page.
+The full live command, Neo4j build command, acceptance checks and scorecard are in the [roadmap](docs/ROADMAP.md). Resume interruptions with the same inputs, configuration, and output directory. The checkpoint stores completed question records and verifier predictions. The curated scientific graph covers a subset of the corpus, and the verifier set repeats some claim templates across passages.
+
+### 6. Demo and report exports
+
+Configure `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE` to enable GraphRAG. Build the dedicated evaluation graph using the frozen manifest and facts. Start the API with `QDRANT_PATH=qdrant_data/public_arxiv_eval` after the benchmark releases its embedded index lock.
+
+In the browser, ask **Compare the architecture and training objectives of BERT and T5.** Open a citation in **Claim Audit & Sources** and check the linked PDF page. Select **Markdown** and **Print / Save PDF** on the completed report. Compare the exported claim statuses, chunk IDs and source pages against the browser report.
+
+The clean-copy demo produced these checked artifacts. [Markdown report](experiments/results/release_demo/researchpilot-report.md) · [PDF report](experiments/results/release_demo/researchpilot-report.pdf) · [Citation record](experiments/results/release_demo/citation-check.json)

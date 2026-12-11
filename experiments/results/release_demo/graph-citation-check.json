@@ -1,0 +1,9 @@
+{
+  "seed": "1910.10683",
+  "dataset": "glue",
+  "paper": "1907.11692",
+  "chunk": "1907.11692::p7::c0034",
+  "page": 7,
+  "quote": "we evaluate our best RoBERTa model on the three different benchmarks: GLUE",
+  "pdf": "https://arxiv.org/pdf/1907.11692#page=7"
+}

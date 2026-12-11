@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import re
@@ -10,6 +11,7 @@ import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -304,10 +306,15 @@ async def ingest_papers(request: Request) -> IngestResponse:
     content_type = request.headers.get("content-type", "").lower()
     arxiv_ids: list[str] = []
     force_reparse = False
-    uploaded_pdfs: list[tuple[PaperMetadata, Path]] = []
+    uploaded_pdfs: dict[str, PaperMetadata] = {}
 
     if "application/json" in content_type:
-        body = await request.json()
+        try:
+            body = await request.json()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Send a valid JSON request body.") from exc
+        if not isinstance(body, dict):
+            raise HTTPException(status_code=400, detail="Send arXiv IDs in a JSON object.")
         arxiv_ids = _parse_arxiv_ids_value(body.get("arxiv_ids", []))
         force_reparse = bool(body.get("force_reparse", False))
     elif "multipart/form-data" in content_type:
@@ -328,20 +335,20 @@ async def ingest_papers(request: Request) -> IngestResponse:
                     status_code=400,
                     detail=f"Uploaded file '{getattr(upload, 'filename', 'unknown')}' is not a valid PDF.",
                 )
-            safe_id = _sanitize_upload_stem(getattr(upload, "filename", "uploaded.pdf"))
-            dest_path = settings.papers_dir / f"{safe_id}.pdf"
-            dest_path.write_bytes(raw_bytes)
-            uploaded_pdfs.append(
-                (
-                    PaperMetadata(
-                        paper_id=safe_id,
-                        title=safe_id.replace("_", " "),
-                        arxiv_url=f"local://papers/{safe_id}.pdf",
-                        pdf_url=f"local://papers/{safe_id}.pdf",
-                        pdf_path=str(dest_path),
-                    ),
-                    dest_path,
-                )
+            stem = _sanitize_upload_stem(upload.filename or "uploaded.pdf")
+            paper_id = f"upload-{hashlib.sha256(raw_bytes).hexdigest()}"
+            dest_path = settings.papers_dir / f"{paper_id}.pdf"
+            if not dest_path.exists():
+                with TemporaryDirectory(dir=settings.papers_dir) as staging:
+                    staged = Path(staging) / dest_path.name
+                    staged.write_bytes(raw_bytes)
+                    staged.replace(dest_path)
+            uploaded_pdfs[paper_id] = PaperMetadata(
+                paper_id=paper_id,
+                title=stem.replace("_", " "),
+                arxiv_url=f"local://papers/{paper_id}.pdf",
+                pdf_url=f"local://papers/{paper_id}.pdf",
+                pdf_path=str(dest_path),
             )
     else:
         raise HTTPException(
@@ -359,8 +366,7 @@ async def ingest_papers(request: Request) -> IngestResponse:
         papers_to_process: list[PaperMetadata] = []
         if arxiv_ids:
             papers_to_process.extend(arxiv_client.fetch_papers(arxiv_ids, download_pdfs=True))
-        for meta, _ in uploaded_pdfs:
-            papers_to_process.append(meta)
+        papers_to_process.extend(uploaded_pdfs.values())
 
         summaries: list[IngestPaperSummary] = []
         total_indexed = 0

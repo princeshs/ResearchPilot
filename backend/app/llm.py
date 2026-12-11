@@ -81,7 +81,10 @@ class GeminiClient:
                 "(see `.env.example`) to run Gemini-powered agents and baselines."
             )
         if self._client is None:
-            self._client = genai.Client(api_key=self.api_key)
+            self._client = genai.Client(
+                api_key=self.api_key,
+                http_options=types.HttpOptions(timeout=120_000),
+            )
         return self._client
 
     @staticmethod
@@ -129,8 +132,7 @@ class GeminiClient:
             if _is_daily_quota_error(exc):
                 raise GeminiQuotaExceededError(
                     f"Daily free-tier quota exceeded for model '{model}'. "
-                    "Switch WRITER_MODEL (e.g. 'gemini-3.5-flash-lite') in .env, "
-                    "wait for daily reset, or enable billing."
+                    "Wait for the daily reset or use a Gemini project with available quota for this model."
                 ) from exc
             raise
 
