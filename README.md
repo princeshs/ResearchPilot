@@ -156,6 +156,7 @@ Open `http://127.0.0.1:5173` in your browser. To verify the frontend production 
 ```bash
 cd frontend && npm run build
 ```
+For production deployment (Vercel frontend + hosted FastAPI backend) and environment variable setup, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ### 5. Reproduce the evaluation
 

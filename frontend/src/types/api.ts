@@ -1,5 +1,7 @@
 export type RetrievalMode = "vector_only" | "hybrid" | "hybrid_rerank";
 
+export type RetrievalSelection = RetrievalMode | "graph_rag";
+
 export type NodeName = "planner" | "researcher" | "writer" | "verifier";
 
 export type VerificationStatus =
@@ -113,3 +115,25 @@ export interface ResearchStreamRequest {
   use_graph?: boolean;
 }
 
+export interface KnownPaperRecord {
+  paper_id: string;
+  title: string;
+  source: "ingested" | "cited";
+  arxiv_url?: string;
+  total_pages?: number;
+  chunks_indexed?: number;
+  used_ocr?: boolean;
+  last_seen_at: string;
+}
+
+export interface ResearchSession {
+  id: string;
+  query: string;
+  retrievalSelection: RetrievalSelection;
+  createdAt: string;
+  elapsedMs: number | null;
+  report: FinalResearchReport | null;
+  nodeEvents: Partial<Record<NodeName, NodeTransitionEvent>>;
+  nodeHistory: NodeTransitionEvent[];
+  errorMessage: string | null;
+}

@@ -6,6 +6,14 @@ import type {
   ResearchStreamRequest,
 } from "../types/api";
 
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
+export const API_BASE_URL = RAW_API_BASE.trim().replace(/\/+$/, "");
+
+export function apiUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
 async function extractErrorDetail(response: Response): Promise<string> {
   try {
     const data = (await response.json()) as { detail?: string };
@@ -15,22 +23,25 @@ async function extractErrorDetail(response: Response): Promise<string> {
   } catch {
     // Fallback to HTTP status text below.
   }
-  return `HTTP ${response.status} ${response.statusText}`;
+  return `HTTP ${response.status} ${response.statusText || "Request failed"}`;
 }
 
-export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch("/api/health");
+export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
+  const response = await fetch(apiUrl("/api/health"), { signal });
   if (!response.ok) {
     throw new Error(await extractErrorDetail(response));
   }
   return (await response.json()) as HealthResponse;
 }
 
-export async function ingestArxivIds(arxivIds: string[]): Promise<IngestResponse> {
-  const response = await fetch("/api/papers/ingest", {
+export async function ingestArxivIds(
+  arxivIds: string[],
+  forceReparse = false,
+): Promise<IngestResponse> {
+  const response = await fetch(apiUrl("/api/papers/ingest"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ arxiv_ids: arxivIds }),
+    body: JSON.stringify({ arxiv_ids: arxivIds, force_reparse: forceReparse }),
   });
   if (!response.ok) {
     throw new Error(await extractErrorDetail(response));
@@ -38,12 +49,18 @@ export async function ingestArxivIds(arxivIds: string[]): Promise<IngestResponse
   return (await response.json()) as IngestResponse;
 }
 
-export async function ingestPdfFiles(files: File[]): Promise<IngestResponse> {
+export async function ingestPdfFiles(
+  files: File[],
+  forceReparse = false,
+): Promise<IngestResponse> {
   const formData = new FormData();
   for (const file of files) {
     formData.append("files", file);
   }
-  const response = await fetch("/api/papers/ingest", {
+  if (forceReparse) {
+    formData.append("force_reparse", "true");
+  }
+  const response = await fetch(apiUrl("/api/papers/ingest"), {
     method: "POST",
     body: formData,
   });
@@ -86,7 +103,7 @@ export async function streamResearch(
   handlers: StreamHandlers,
   signal?: AbortSignal,
 ): Promise<void> {
-  const response = await fetch("/api/research/stream", {
+  const response = await fetch(apiUrl("/api/research/stream"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -152,7 +169,11 @@ export async function streamResearch(
     while (!completed && !signal?.aborted) {
       const { done, value } = await reader.read();
       if (done) {
-        if (!signal?.aborted) {
+        if (buffer.trim() && !completed && !signal?.aborted) {
+          dispatchFrame(buffer);
+          buffer = "";
+        }
+        if (!completed && !signal?.aborted) {
           handlers.onError("The connection closed before the research stream completed.");
         }
         return;
@@ -169,4 +190,3 @@ export async function streamResearch(
     reader.releaseLock();
   }
 }
-
