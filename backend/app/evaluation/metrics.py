@@ -329,6 +329,7 @@ def evaluate_verifier(
             user_prompt=user_prompt,
             response_schema=VerifierOutput,
             temperature=0.0,
+            max_output_tokens=1536,
         )
         pred = next((audit.status for audit in out.audits if audit.claim_id == pair.pair_id), None)
         if pred is None:

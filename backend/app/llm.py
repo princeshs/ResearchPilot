@@ -9,7 +9,7 @@ from typing import TypeVar
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from tenacity import (
     before_sleep_log,
     retry,
@@ -184,23 +184,37 @@ class GeminiClient:
         max_output_tokens: int | None = None,
     ) -> T:
         """Generate a response validated directly against a Pydantic `response_schema`."""
-        response = self._generate_with_thinking_fallback(
-            model=model,
-            system_instruction=system_instruction,
-            user_prompt=user_prompt,
-            temperature=temperature,
-            response_schema=response_schema,
-            thinking_level=thinking_level,
-            max_output_tokens=max_output_tokens,
-        )
+        last_exc: ValidationError | None = None
+        for attempt in range(3):
+            attempt_temp = temperature if attempt == 0 else max(temperature, 0.2)
+            response = self._generate_with_thinking_fallback(
+                model=model,
+                system_instruction=system_instruction,
+                user_prompt=user_prompt,
+                temperature=attempt_temp,
+                response_schema=response_schema,
+                thinking_level=thinking_level,
+                max_output_tokens=max_output_tokens,
+            )
+            try:
+                if isinstance(response.parsed, response_schema):
+                    return response.parsed
+                if response.parsed is not None:
+                    return response_schema.model_validate(response.parsed)
 
-        if isinstance(response.parsed, response_schema):
-            return response.parsed
-        if response.parsed is not None:
-            return response_schema.model_validate(response.parsed)
-
-        raw_text = response.text or ""
-        return response_schema.model_validate_json(_strip_json_fences(raw_text))
+                raw_text = response.text or ""
+                return response_schema.model_validate_json(_strip_json_fences(raw_text))
+            except ValidationError as exc:
+                last_exc = exc
+                logger.warning(
+                    "Model '%s' returned malformed %s JSON on attempt %d/3 (%s); retrying.",
+                    model,
+                    response_schema.__name__,
+                    attempt + 1,
+                    exc,
+                )
+        assert last_exc is not None
+        raise last_exc
 
     def generate_text(
         self,
